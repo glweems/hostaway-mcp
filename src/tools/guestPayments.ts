@@ -122,6 +122,16 @@ export const guestPaymentEndpoints: EndpointDef[] = [
     pathParams: { listingMapId: id("Listing ID.") },
   },
   {
+    name: "create_account_stripe_setup_intent",
+    title: "Create Stripe SetupIntent (account, deprecated)",
+    description: "Create a Stripe SetupIntent with the account default key. Deprecated by Hostaway; prefer the per-listing tool.",
+    method: "POST",
+    path: "/stripe/createSetupIntent",
+    body: "object",
+    bodyRequired: false,
+    financial: true,
+  },
+  {
     name: "create_stripe_setup_intent",
     title: "Create Stripe SetupIntent",
     description: "Create a Stripe SetupIntent for collecting a guest card for a listing (client secret is returned).",

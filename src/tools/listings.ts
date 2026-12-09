@@ -179,7 +179,7 @@ export const listingEndpoints: EndpointDef[] = [
     path: "/listingAgreement/{listingId}",
     pathParams: listingId,
     body: "object",
-    bodyHint: "Listing agreement object (e.g. agreement text/content).",
+    bodyHint: "Listing agreement object, e.g. { text }.",
   },
   {
     name: "update_listing_agreement",
@@ -189,7 +189,17 @@ export const listingEndpoints: EndpointDef[] = [
     path: "/listingAgreement/{listingId}",
     pathParams: listingId,
     body: "object",
-    bodyHint: "Listing agreement fields to update.",
+    bodyHint: "Listing agreement fields to update, e.g. { text }.",
+  },
+  {
+    name: "delete_listing_agreement",
+    title: "Delete listing rental agreement",
+    description: "Delete the rental agreement of a listing.",
+    method: "DELETE",
+    path: "/listingAgreement/{listingId}",
+    pathParams: listingId,
+    destructive: true,
+    guess: "The docs' HTTP line shows /listingFeeSettings/{id} (copy-paste error); path taken from the curl example.",
   },
   {
     name: "duplicate_listing_agreement",
@@ -264,7 +274,17 @@ export const listingEndpoints: EndpointDef[] = [
     path: "/cancellationPolicies/{policyId}",
     pathParams: { policyId: id("Cancellation policy ID.") },
     body: "object",
-    bodyHint: "Cancellation policy fields to update.",
+    bodyHint: "Cancellation policy fields to update (name, cancellationPolicyItem).",
+  },
+  {
+    name: "delete_cancellation_policy",
+    title: "Delete cancellation policy",
+    description: "Delete a cancellation policy.",
+    method: "DELETE",
+    path: "/cancellationPolicies/{policyId}",
+    pathParams: { policyId: id("Cancellation policy ID.") },
+    destructive: true,
+    guess: "Taken from a curl example; the docs have no explicit HTTP line.",
   },
   // Tax settings
   {

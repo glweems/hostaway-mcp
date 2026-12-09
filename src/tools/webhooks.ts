@@ -44,9 +44,9 @@ export const webhookEndpoints: EndpointDef[] = [
     title: "List unified webhook logs",
     description: "List delivery logs of unified webhooks.",
     method: "GET",
-    path: "/unifiedWebhookId",
+    path: "/unifiedWebhookLogs",
     query: { ...paging, unifiedWebhookId: opt.int(), listingMapId: opt.int() },
-    guess: "Path /v1/unifiedWebhookId is copied verbatim from the docs and looks like a doc typo; it may be /v1/unifiedWebhooklogs.",
+    guess: "The docs' HTTP line says /v1/unifiedWebhookId; the curl example's /v1/unifiedWebhookLogs is used.",
   },
   {
     name: "list_reservation_webhook_logs",

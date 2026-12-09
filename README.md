@@ -61,19 +61,19 @@ Then ask Claude to "check my Hostaway connection".
 
 ## Tools
 
-122 tools cover the Hostaway Public API (69 remain in read-only mode). Names start with `hostaway_`.
+129 tools cover the Hostaway Public API (70 remain in read-only mode). Names start with `hostaway_`.
 
 | Area | Examples |
 | --- | --- |
 | Listings | list/get/create/update/delete listings, images, Airbnb export, units, fee settings, rental agreements, pricing settings, tax settings, cancellation policies |
-| Reservations | list (filters, `afterId` cursor)/get/create/update/delete, cancel, no-show, change log, finance fields, payment cards (tokens only), custom fields, coupons |
+| Reservations | list (filters, `afterId` cursor)/get/create/update/delete, cancel, no-show, change log, finance fields, payment cards (tokens only), coupons |
 | Calendar | get calendar, update a date range, batch intervals, price quote, seasonal rules |
 | Conversations | list/get conversations and messages, send message, message templates (raw and filled per reservation) |
 | Guest payments | list/get charges, record offline charges and refunds, auto-payment rules, Stripe key and SetupIntent |
 | Finance | standard/consolidated/calculated/listing-financials reports, custom formulas, owner statements, expenses & extras |
 | Reviews | list/get reviews, respond to a review |
 | Webhooks | unified, reservation and conversation-message webhooks (CRUD) and their delivery logs |
-| Tasks, users | tasks CRUD, users, user groups |
+| Tasks, users, custom fields | tasks CRUD, users, user groups, custom fields CRUD |
 | Reference | amenities, bed types, property types, countries, currencies, languages, timezones |
 
 Every write tool says so in its description and asks the model to confirm with you first; payment and guest-facing tools carry an extra warning. Tool annotations (`readOnlyHint`, `destructiveHint`) are set so clients can prompt before writes. Endpoints are defined declaratively in `src/tools/<resource>.ts` and registered by `src/tools/endpoint.ts`.
