@@ -186,8 +186,56 @@ const BRAND = `<a class="brand" href="/"><img src="/favicon.svg" alt="" width="2
 const SITE_HEAD = `<header class="wrap site-head">${BRAND}<nav><a class="hide-sm" href="/#setup">Set up</a><a class="hide-sm" href="/privacy">Privacy</a><a href="${REPO}">GitHub</a></nav></header>`;
 const SITE_FOOT = `<footer class="site-foot"><div class="wrap"><span>${NOT_AFFILIATED}</span><nav>${FOOT_LINKS}</nav></div></footer>`;
 
+/** Canonical public URL, used in share tags when a page doesn't know its own origin. */
+export const SITE_URL = "https://hostaway-mcp.app";
+const SITE_NAME = "Hostaway MCP";
+const OG_IMAGE = { path: "/social-preview.png", width: 1280, height: 640, type: "image/png", alt: "Hostaway MCP: connect Claude, ChatGPT and Cursor to your Hostaway account" };
+
+export interface PageMeta {
+  title: string;
+  description: string;
+  /** Path of this page, e.g. "/privacy". */
+  path: string;
+  /** Public origin; defaults to SITE_URL. */
+  origin?: string;
+  /** Keep out of search results (sign-in and error pages). */
+  noindex?: boolean;
+}
+
+/** Description, canonical URL, Open Graph and Twitter card tags. */
+export function metaTags(m: PageMeta): string {
+  const origin = (m.origin ?? SITE_URL).replace(/\/+$/, "");
+  const url = origin + m.path;
+  const image = origin + OG_IMAGE.path;
+  const tag = (attr: "name" | "property", key: string, value: string | number) =>
+    `<meta ${attr}="${key}" content="${esc(String(value))}">`;
+  return [
+    tag("name", "description", m.description),
+    m.noindex ? tag("name", "robots", "noindex, nofollow") : `<link rel="canonical" href="${esc(url)}">`,
+    tag("property", "og:type", "website"),
+    tag("property", "og:site_name", SITE_NAME),
+    tag("property", "og:locale", "en_US"),
+    tag("property", "og:title", m.title),
+    tag("property", "og:description", m.description),
+    tag("property", "og:url", url),
+    tag("property", "og:image", image),
+    tag("property", "og:image:secure_url", image),
+    tag("property", "og:image:type", OG_IMAGE.type),
+    tag("property", "og:image:width", OG_IMAGE.width),
+    tag("property", "og:image:height", OG_IMAGE.height),
+    tag("property", "og:image:alt", OG_IMAGE.alt),
+    tag("name", "twitter:card", "summary_large_image"),
+    tag("name", "twitter:title", m.title),
+    tag("name", "twitter:description", m.description),
+    tag("name", "twitter:image", image),
+    tag("name", "twitter:image:alt", OG_IMAGE.alt),
+    tag("name", "application-name", SITE_NAME),
+  ].join("\n");
+}
+
 interface LayoutOptions {
   style: string;
+  meta: PageMeta;
   head?: string;
   script?: string;
   analytics?: boolean;
@@ -199,15 +247,17 @@ function renderPage(title: string, body: string, o: LayoutOptions): string {
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FD6301">
 <link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+${metaTags(o.meta)}
 <style>${BASE_STYLE}${o.style}</style>${o.head ?? ""}${o.analytics ? `<script>${ANALYTICS_STUB}</script><script defer src="/_vercel/insights/script.js"></script>` : ""}</head><body>${body}${o.script ? `<script>${o.script}</script>` : ""}</body></html>`;
 }
 
 function authLayout(title: string, panel: string): string {
+  const meta: PageMeta = { title, description: "Sign in to connect your Hostaway account to your AI assistant.", path: "/authorize", noindex: true };
   return renderPage(
     title,
     `<div class="auth enter">${BRAND}<main class="panel">${panel}</main>
     <footer class="auth-foot">${NOT_AFFILIATED}<nav>${FOOT_LINKS}</nav></footer></div>`,
-    { style: AUTH_STYLE }
+    { style: AUTH_STYLE, meta }
   );
 }
 
@@ -286,10 +336,6 @@ const READ_ONLY_COUNT = 70;
 
 export function landingPage(mcpUrl: string, origin: string): string {
   const links = installLinks(mcpUrl);
-  const head = `<meta name="description" content="${esc(DESCRIPTION)}">
-<meta property="og:type" content="website"><meta property="og:title" content="Hostaway MCP">
-<meta property="og:description" content="${esc(DESCRIPTION)}"><meta property="og:url" content="${esc(origin)}/">
-<meta property="og:image" content="${esc(origin)}/social-preview.png"><meta name="twitter:card" content="summary_large_image">`;
   const chat = `<div class="chat" aria-label="Example conversation" role="img">
       <div class="chat-bar" aria-hidden="true"><i></i><i></i><i></i><span>Claude · Hostaway connected</span></div>
       <div class="chat-body" aria-hidden="true">
@@ -358,22 +404,23 @@ export function landingPage(mcpUrl: string, origin: string): string {
   ${SITE_FOOT}`;
   return renderPage("Hostaway MCP: connect Claude, ChatGPT and Cursor to Hostaway", body, {
     style: LANDING_STYLE,
-    head,
+    meta: { origin, path: "/", title: "Hostaway MCP: connect Claude, ChatGPT and Cursor to Hostaway", description: DESCRIPTION },
     script: COPY_SCRIPT,
     analytics: true,
   });
 }
 
-function docPage(title: string, article: string): string {
+function docPage(title: string, article: string, meta: PageMeta): string {
   return renderPage(title, `${SITE_HEAD}<main class="wrap"><article class="enter">${article}</article></main>${SITE_FOOT}`, {
     style: DOC_STYLE,
+    meta,
     analytics: true,
   });
 }
 
 const UPDATED = "December 9, 2026";
 
-export function privacyPage(): string {
+export function privacyPage(origin?: string): string {
   return docPage(
     "Privacy policy · Hostaway MCP",
     `<h1>Privacy policy</h1>
@@ -397,11 +444,12 @@ export function privacyPage(): string {
       <li>Choose read-only access to prevent any changes to your account.</li>
     </ul>
     <h2>Contact</h2>
-    <p>Questions or requests: open an issue at <a href="${REPO}/issues">github.com/glweems/hostaway-mcp</a>.</p>`
+    <p>Questions or requests: open an issue at <a href="${REPO}/issues">github.com/glweems/hostaway-mcp</a>.</p>`,
+    { origin, path: "/privacy", title: "Privacy policy · Hostaway MCP", description: "How Hostaway MCP handles your Hostaway account ID, API key and data. Nothing is stored in a database." }
   );
 }
 
-export function termsPage(): string {
+export function termsPage(origin?: string): string {
   return docPage(
     "Terms of use · Hostaway MCP",
     `<h1>Terms of use</h1>
@@ -414,6 +462,7 @@ export function termsPage(): string {
       <li>The service may change, be rate-limited or be discontinued at any time. Don't use it to abuse Hostaway's API or anyone's data.</li>
       <li>To the extent permitted by law, the authors are not liable for any damages arising from its use.</li>
     </ul>
-    <p style="margin-top:24px">See also the <a href="/privacy">privacy policy</a>.</p>`
+    <p style="margin-top:24px">See also the <a href="/privacy">privacy policy</a>.</p>`,
+    { origin, path: "/terms", title: "Terms of use · Hostaway MCP", description: "Terms of use for Hostaway MCP, a free, open-source connector between AI assistants and Hostaway." }
   );
 }

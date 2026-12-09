@@ -95,8 +95,8 @@ export function createApp(options: AppOptions = {}): express.Express {
     const origin = originOf(req);
     sendHtml(res, 200, landingPage(new URL(MCP_PATH, origin).href, origin), LANDING_PAGE);
   });
-  app.get("/privacy", (_req, res) => sendHtml(res, 200, privacyPage(), PUBLIC_PAGE));
-  app.get("/terms", (_req, res) => sendHtml(res, 200, termsPage(), PUBLIC_PAGE));
+  app.get("/privacy", (_req, res) => sendHtml(res, 200, privacyPage(originOf(_req)), PUBLIC_PAGE));
+  app.get("/terms", (_req, res) => sendHtml(res, 200, termsPage(originOf(_req)), PUBLIC_PAGE));
   app.get("/healthz", (_req, res) => {
     res.json({ ok: true, version: VERSION });
   });

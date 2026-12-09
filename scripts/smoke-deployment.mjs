@@ -55,6 +55,16 @@ await check("GET / landing page", async () => {
   expect(csp.includes("script-src 'self' 'sha256-"), `CSP doesn't allow the page's scripts: ${csp}`);
 });
 
+await check("Open Graph tags and share image", async () => {
+  const { text } = await get("/");
+  for (const key of ["og:title", "og:description", "og:url", "og:image", "og:image:width", "og:image:alt", "twitter:card", "twitter:image"]) {
+    expect(text.includes(`"${key}"`), `missing ${key}`);
+  }
+  const image = text.match(/property="og:image" content="([^"]+)"/)?.[1];
+  const res = await fetch(new URL(new URL(image).pathname, base));
+  expect(res.status === 200 && (res.headers.get("content-type") ?? "").startsWith("image/png"), `og:image ${res.status}`);
+});
+
 for (const path of ["/privacy", "/terms", "/favicon.svg", "/icon-512.png"]) {
   await check(`GET ${path}`, async () => {
     const { res } = await get(path);
