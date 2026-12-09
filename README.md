@@ -210,7 +210,7 @@ Tools live in `src/tools/<resource>.ts`, each exporting `registerXTools(server, 
 | `pack:check` | the npm package builds and `server.json` matches `package.json` |
 | `smoke:deployment` | waits for the commit's Vercel deployment, then checks `/healthz` (version), landing/legal pages, icons, OAuth metadata, dynamic client registration and that `/mcp` demands a token |
 
-A Vercel CI Deployment Check holds each production deployment until these pass, so a broken build never reaches `hostaway-mcp.app`. Run the deployment smoke test by hand with `node scripts/smoke-deployment.mjs https://hostaway-mcp.app`, or everything else locally with `npx turbo run typecheck test pack:check`.
+Vercel CI is enabled for this repo (`vercel ci enable`). A Vercel CI Deployment Check (project Settings → Build and Deployment → Deployment Checks → Add Checks → Vercel CI → Deployment) holds each production deployment until these pass, so a broken build never reaches `hostaway-mcp.app`. Run the deployment smoke test by hand with `node scripts/smoke-deployment.mjs https://hostaway-mcp.app`, or everything else locally with `npx turbo run typecheck test pack:check`.
 
 ## Releasing
 
