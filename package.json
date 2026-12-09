@@ -13,7 +13,9 @@
     "prepare": "npm run build",
     "start:http": "node dist/serve.js",
     "dev:http": "tsx src/serve.ts",
-    "prepublishOnly": "npm test"
+    "prepublishOnly": "npm test",
+    "pack:check": "npm pack --dry-run --json > /dev/null && node -e \"const s=require('./server.json'),p=require('./package.json');if(s.version!==p.version||s.packages[0].version!==p.version||s.name!==p.mcpName)throw new Error('server.json out of sync with package.json')\"",
+    "smoke:deployment": "node scripts/smoke-deployment.mjs"
   },
   "repository": {
     "type": "git",
@@ -34,6 +36,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
+    "turbo": "^2.11.14",
     "typescript": "^7.0.2"
   },
   "type": "module",
@@ -60,5 +63,6 @@
     "claude",
     "chatgpt",
     "ai-tools"
-  ]
+  ],
+  "packageManager": "npm@10.9.9"
 }

@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+// Smoke test a deployed hosted server. Vercel CI runs this against each commit's
+// deployment and holds production promotion until it passes (Deployment Checks).
+//   node scripts/smoke-deployment.mjs                     # in Vercel CI (VERCEL_DEPLOYMENT_URLS)
+//   node scripts/smoke-deployment.mjs https://hostaway-mcp.app
+import { readFileSync } from "node:fs";
+
+const PKG = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+
+function baseUrl() {
+  if (process.argv[2]) return process.argv[2].replace(/\/+$/, "");
+  const urls = JSON.parse(process.env.VERCEL_DEPLOYMENT_URLS ?? "{}");
+  const host = urls[PKG.name] ?? Object.values(urls)[0];
+  if (!host) throw new Error("No URL given and VERCEL_DEPLOYMENT_URLS is empty");
+  return `https://${host}`;
+}
+
+const base = baseUrl();
+let failed = 0;
+
+async function check(name, fn) {
+  try {
+    await fn();
+    console.log(`ok   ${name}`);
+  } catch (err) {
+    failed++;
+    console.log(`FAIL ${name}: ${err instanceof Error ? err.message : err}`);
+  }
+}
+
+function expect(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+async function get(path, init) {
+  const res = await fetch(base + path, { redirect: "manual", ...init });
+  return { res, text: await res.text() };
+}
+
+console.log(`Smoke testing ${base} (expect version ${PKG.version})`);
+
+await check("GET /healthz reports this version", async () => {
+  const { res, text } = await get("/healthz");
+  expect(res.status === 200, `status ${res.status}`);
+  const body = JSON.parse(text);
+  expect(body.ok === true, "ok is not true");
+  expect(body.version === PKG.version, `version ${body.version}`);
+});
+
+await check("GET / landing page", async () => {
+  const { res, text } = await get("/");
+  expect(res.status === 200, `status ${res.status}`);
+  expect(text.includes("/mcp") && text.includes("not affiliated"), "missing connector URL or notice");
+  expect((res.headers.get("content-security-policy") ?? "").includes("script-src 'sha256-"), "CSP has no script hash");
+});
+
+for (const path of ["/privacy", "/terms", "/favicon.svg", "/icon-512.png"]) {
+  await check(`GET ${path}`, async () => {
+    const { res } = await get(path);
+    expect(res.status === 200, `status ${res.status}`);
+  });
+}
+
+await check("OAuth authorization server metadata", async () => {
+  const { res, text } = await get("/.well-known/oauth-authorization-server");
+  expect(res.status === 200, `status ${res.status}`);
+  const m = JSON.parse(text);
+  for (const k of ["issuer", "authorization_endpoint", "token_endpoint", "registration_endpoint"]) expect(m[k], `missing ${k}`);
+});
+
+await check("OAuth protected resource metadata", async () => {
+  const { res, text } = await get("/.well-known/oauth-protected-resource/mcp");
+  expect(res.status === 200, `status ${res.status}`);
+  expect(JSON.parse(text).authorization_servers?.length, "no authorization_servers");
+});
+
+await check("POST /mcp without a token asks for OAuth", async () => {
+  const { res } = await get("/mcp", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+  });
+  expect(res.status === 401, `status ${res.status}`);
+  expect((res.headers.get("www-authenticate") ?? "").includes("resource_metadata"), "no resource_metadata in WWW-Authenticate");
+});
+
+await check("Dynamic client registration", async () => {
+  const { res, text } = await get("/register", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ client_name: "smoke-test", redirect_uris: ["https://example.com/callback"], token_endpoint_auth_method: "none" }),
+  });
+  expect(res.status === 201 || res.status === 200, `status ${res.status}`);
+  expect(JSON.parse(text).client_id, "no client_id");
+});
+
+if (failed) {
+  console.log(`${failed} check(s) failed`);
+  process.exit(1);
+}
+console.log("All checks passed");

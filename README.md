@@ -199,6 +199,19 @@ npm test           # unit tests (mocked fetch), OAuth/HTTP end-to-end, stdio smo
 
 Tools live in `src/tools/<resource>.ts`, each exporting `registerXTools(server, client, { readOnly })`, and are wired up in `src/tools/index.ts`. Use `client.get/post/put/delete` or `client.paginate`, and wrap handlers with `wrap()` from `src/tools/helpers.ts`.
 
+## CI and production deploys
+
+[Vercel CI](https://vercel.com/docs/ci) runs on every push. `turbo.json` tags the tasks it runs:
+
+| Task | What it checks |
+| --- | --- |
+| `typecheck` | `tsc --noEmit` |
+| `test` | unit, OAuth/HTTP end-to-end and stdio smoke tests |
+| `pack:check` | the npm package builds and `server.json` matches `package.json` |
+| `smoke:deployment` | waits for the commit's Vercel deployment, then checks `/healthz` (version), landing/legal pages, icons, OAuth metadata, dynamic client registration and that `/mcp` demands a token |
+
+A Vercel CI Deployment Check holds each production deployment until these pass, so a broken build never reaches `hostaway-mcp.app`. Run the deployment smoke test by hand with `node scripts/smoke-deployment.mjs https://hostaway-mcp.app`, or everything else locally with `npx turbo run typecheck test pack:check`.
+
 ## Releasing
 
 Push a `v*` tag and `.github/workflows/release.yml` publishes to npm and the official MCP Registry. Directory listing copy and submission steps are in [docs/LISTINGS.md](docs/LISTINGS.md).
