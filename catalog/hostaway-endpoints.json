@@ -1,0 +1,4323 @@
+{
+  "meta": {
+    "title": "Hostaway Public API endpoint catalog",
+    "source": "https://api.hostaway.com/documentation",
+    "retrieved": "2026-12-09",
+    "baseUrl": "https://api.hostaway.com",
+    "auth": {
+      "type": "oauth2_client_credentials",
+      "tokenEndpoint": "POST /v1/accessTokens",
+      "form": {
+        "grant_type": "client_credentials",
+        "client_id": "<Hostaway account ID>",
+        "client_secret": "<API key>",
+        "scope": "general"
+      },
+      "header": "Authorization: Bearer <access_token>",
+      "tokenTtl": "24 months"
+    },
+    "rateLimits": [
+      "200 requests / 10s per account and per IP",
+      "POST /v1/conversations/{conversationId}/messages: 30 / min per account",
+      "POST /v1/reservations: 200 / 10s per account",
+      "POST /v1/listings/{listingId}/calendar/priceDetails: 400 / 10s per account",
+      "HTTP 429 when exceeded"
+    ],
+    "fieldGuide": {
+      "access": "read | write | auth. 'read' includes POST endpoints with no side effects (price calculation, finance reports).",
+      "sideEffects": "true if the call changes data in Hostaway or on a channel.",
+      "destructive": "true for DELETE calls.",
+      "variantOf": "Same HTTP method+path as another documented use case; docs describe it separately.",
+      "query/body": "Parameters from the docs' parameter tables. Many write endpoints take a full object (listing, reservation, task...) with no table; see notes and exampleBodyKeys (top-level keys of the docs' curl example).",
+      "nested": "Sub-object tables shown in the same docs section.",
+      "source": "doc = method/path from the docs' HTTP line; curl-example = inferred from the curl example only.",
+      "uncertain": "Present when the docs are inconsistent or the entry involved a guess. Verify against the live API before relying on it.",
+      "descriptions": "Long descriptions are truncated with '…'."
+    },
+    "count": 140
+  },
+  "endpoints": [
+    {
+      "id": "issueAccessToken",
+      "name": "Issue access token",
+      "group": "Authentication",
+      "method": "POST",
+      "path": "/v1/accessTokens",
+      "access": "auth",
+      "sideEffects": true,
+      "contentType": "application/x-www-form-urlencoded",
+      "body": [
+        {
+          "name": "grant_type",
+          "required": true,
+          "type": "string",
+          "description": "Should be client_credentials"
+        },
+        {
+          "name": "client_id",
+          "required": true,
+          "type": "int",
+          "description": "Your Hostaway account ID"
+        },
+        {
+          "name": "client_secret",
+          "required": true,
+          "type": "string",
+          "description": "Client secret (API key) from the Hostaway dashboard"
+        },
+        {
+          "name": "scope",
+          "required": true,
+          "type": "string",
+          "description": "Should be general"
+        }
+      ],
+      "notes": [
+        "Token TTL is 24 months; wait 1s after issuing before use."
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "revokeAuthenticationToken",
+      "name": "Revoke Authentication Token",
+      "group": "Authentication",
+      "method": "DELETE",
+      "path": "/v1/accessTokens",
+      "access": "auth",
+      "sideEffects": true,
+      "destructive": true,
+      "body": [
+        {
+          "name": "token",
+          "required": true,
+          "type": "string",
+          "description": "Should be token you generated using POST request"
+        }
+      ],
+      "notes": [
+        "To revoke existing access token the client sends a DELETE request with following request URL parameters to the Authorization server endpoint:"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveAListingsList",
+      "name": "Retrieve a listings list",
+      "group": "Listings",
+      "method": "GET",
+      "path": "/v1/listings",
+      "access": "read",
+      "sideEffects": false,
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "int",
+          "description": "Maximum number of items in the list."
+        },
+        {
+          "name": "offset",
+          "required": false,
+          "type": "int",
+          "description": "Number of items to skip from beginning of the list."
+        },
+        {
+          "name": "sortOrder",
+          "required": false,
+          "type": "string",
+          "description": "One of: name, nameReversed, order, orderReversed, contactName, contactNameReversed, latestActivity, latestActivityDesc."
+        },
+        {
+          "name": "city",
+          "required": false,
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "match",
+          "required": false,
+          "type": "string",
+          "description": "Used to search a listing by listing name."
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "contactName",
+          "required": false,
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "propertyTypeId",
+          "required": false,
+          "type": "int",
+          "description": ""
+        },
+        {
+          "name": "includeResources",
+          "required": false,
+          "type": "int",
+          "description": "if includeResources flag is 1 then response objects are supplied with supplementary resources, default is 0."
+        },
+        {
+          "name": "attachObjects[]",
+          "required": false,
+          "type": "array",
+          "description": "if ?attachObjects[]=bookingEngineUrls is provided, the actual value of bookingEngineUrls will be returned in each object instead of the empty array default val…"
+        },
+        {
+          "name": "availabilityDateStart",
+          "required": false,
+          "type": "string",
+          "description": "date in Y-m-d format"
+        },
+        {
+          "name": "availabilityDateEnd",
+          "required": false,
+          "type": "string",
+          "description": "date in Y-m-d format"
+        },
+        {
+          "name": "availabilityGuestNumber",
+          "required": false,
+          "type": "int",
+          "description": "Listing person capacity"
+        },
+        {
+          "name": "userId",
+          "required": false,
+          "type": "int",
+          "description": "Used to limit listing to user got access to"
+        },
+        {
+          "name": "latestActivityStart",
+          "required": false,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "latestActivityEnd",
+          "required": false,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "isBookingEngineActive",
+          "required": false,
+          "type": "bool",
+          "description": "Listing is active on website (Booking Engine)"
+        },
+        {
+          "name": "specialStatus[]",
+          "required": false,
+          "type": "array",
+          "description": "Filter listings by status. Accepts active and archived. For example, ?specialStatus[]=active returns only active (non-archived) listings. When omitted, both ac…"
+        }
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveAListing",
+      "name": "Retrieve a listing",
+      "group": "Listings",
+      "method": "GET",
+      "path": "/v1/listings/{listingId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "listingId"
+      ],
+      "query": [
+        {
+          "name": "includeResources",
+          "required": false,
+          "type": "int",
+          "description": "if includeResources flag is 1 then response object is supplied with supplementary resources, default is 0. Without it, listingAmenities, listingBedTypes and li…"
+        },
+        {
+          "name": "attachObjects[]",
+          "required": false,
+          "type": "array",
+          "description": "if ?attachObjects[]=bookingEngineUrls is provided, the actual value of bookingEngineUrls will be returned instead of the empty array default value. If ?attachO…"
+        }
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "createAListing",
+      "name": "Create a listing",
+      "group": "Listings",
+      "method": "POST",
+      "path": "/v1/listings",
+      "access": "write",
+      "sideEffects": true,
+      "notes": [
+        "A listing object should be provided in the request body.",
+        "NOTE: cancellationPolicy accepts only flexible, moderate, firm, strict and no_refund. Any other value is rejected and the listing is not created.",
+        "NOTE: Invalid cancellation policy"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "updateAListing",
+      "name": "Update a listing",
+      "group": "Listings",
+      "method": "PUT",
+      "path": "/v1/listings/{listingId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "listingId"
+      ],
+      "notes": [
+        "A listing object should be provided in the request body.",
+        "NOTE: [Retrieve a listing](#retrieve-a-listing) without includeResources=1 returns listingAmenities, listingBedTypes and listingImages as empty arrays even when the listing has them. Sending that response back as an update deletes all of t…",
+        "NOTE: cancellationPolicy accepts only flexible, moderate, firm, strict and no_refund. Any other value is rejected and the listing is not updated. An empty listingAmenities, listingBedTypes or listingImages array in the same request is appl…",
+        "NOTE: Invalid cancellation policy"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "deleteAListing",
+      "name": "Delete a listing",
+      "group": "Listings",
+      "method": "DELETE",
+      "path": "/v1/listings/{listingId}",
+      "access": "write",
+      "sideEffects": true,
+      "destructive": true,
+      "pathParams": [
+        "listingId"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "addListingImages",
+      "name": "Add listing images",
+      "group": "Listings",
+      "method": "POST",
+      "path": "/v1/listings/{listingId}/images",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "listingId"
+      ],
+      "body": [
+        {
+          "name": "images",
+          "required": true,
+          "type": "array",
+          "description": "Array of image objects to add"
+        }
+      ],
+      "nested": {
+        "Image object properties": [
+          {
+            "name": "url",
+            "required": true,
+            "type": "string",
+            "description": "Public URL of the image to upload. Must be a valid, accessible URL."
+          },
+          {
+            "name": "caption",
+            "required": false,
+            "type": "string",
+            "description": "Default caption for the image"
+          },
+          {
+            "name": "bookingEngineCaption",
+            "required": false,
+            "type": "string",
+            "description": "Caption displayed on the booking engine"
+          },
+          {
+            "name": "airbnbCaption",
+            "required": false,
+            "type": "string",
+            "description": "Caption displayed on Airbnb"
+          },
+          {
+            "name": "vrboCaption",
+            "required": false,
+            "type": "string",
+            "description": "Caption displayed on VRBO"
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "type": "int",
+            "description": "Sort order for the image (default: 0)"
+          }
+        ]
+      },
+      "exampleBodyKeys": [
+        "images"
+      ],
+      "notes": [
+        "Add images to a listing. Images are processed asynchronously in the background.",
+        "NOTE: Example response",
+        "NOTE: Images are processed asynchronously. The endpoint returns immediately after scheduling the job. It may take some time for the images to appear on the listing.",
+        "NOTE: Missing images parameter",
+        "NOTE: Invalid image object"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "exportListingToAirbnb",
+      "name": "Export listing to airbnb",
+      "group": "Listings",
+      "method": "POST",
+      "path": "/v1/listings/{listingId}/export/airbnb",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "listingId"
+      ],
+      "notes": [
+        "Creates listing export job to Airbnb. The export will be completed approximately in the next 5-10 minutes."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "listListingFeeSettings",
+      "name": "List Listing Fee Settings",
+      "group": "Listings",
+      "method": "GET",
+      "path": "/v1/listingFeeSettings/{listingId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "listingId"
+      ],
+      "notes": [
+        "Get listing fee settings by listing map"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "addListingFeeSettings",
+      "name": "Add Listing Fee Settings",
+      "group": "Listings",
+      "method": "POST",
+      "path": "/v1/listingFeeSettings/{listingId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "listingId"
+      ],
+      "exampleBodyKeys": [
+        "feeType",
+        "feeTitle",
+        "feeAppliedPer",
+        "amount",
+        "amountType",
+        "isMandatory",
+        "isQuantitySelectable"
+      ],
+      "notes": [
+        "Add listing fee settings by listing map. Then you can use it for calculate total price and create reservation. Please check calculate reservation price with extras"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "updateListingFeeSettings",
+      "name": "Update Listing Fee Settings",
+      "group": "Listings",
+      "method": "PUT",
+      "path": "/v1/listingFeeSettings/{listingId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "listingId"
+      ],
+      "exampleBodyKeys": [
+        "feeType",
+        "feeTitle",
+        "feeAppliedPer",
+        "amount",
+        "amountType",
+        "isMandatory",
+        "isQuantitySelectable"
+      ],
+      "notes": [
+        "Update listing fee settings by listing map and ID"
+      ],
+      "source": "doc",
+      "uncertain": [
+        "curl example uses PUT /v1/listingFeeSettings/{listingId}/{id} (two ids); HTTP line shows only {listingId}"
+      ]
+    },
+    {
+      "id": "deleteListingFeeSettings",
+      "name": "Delete Listing Fee Settings",
+      "group": "Listings",
+      "method": "DELETE",
+      "path": "/v1/listingFeeSettings/{listingFeeSettingId}",
+      "access": "write",
+      "sideEffects": true,
+      "destructive": true,
+      "pathParams": [
+        "listingFeeSettingId"
+      ],
+      "notes": [
+        "Delete listing fee settings by ID"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "getListingAgreement",
+      "name": "Get Listing Agreement",
+      "group": "Listings",
+      "method": "GET",
+      "path": "/v1/listingAgreement/{listingId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "listingId"
+      ],
+      "notes": [
+        "Get listing agreement by listing map"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "addListingAgreement",
+      "name": "Add Listing Agreement",
+      "group": "Listings",
+      "method": "POST",
+      "path": "/v1/listingAgreement/{listingId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "listingId"
+      ],
+      "exampleBodyKeys": [
+        "text"
+      ],
+      "notes": [
+        "Add listing agreement by listing map"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "updateListingAgreement",
+      "name": "Update Listing Agreement",
+      "group": "Listings",
+      "method": "PUT",
+      "path": "/v1/listingAgreement/{listingId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "listingId"
+      ],
+      "exampleBodyKeys": [
+        "text"
+      ],
+      "notes": [
+        "Update listing agreement by listing map ID"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "deleteListingAgreement",
+      "name": "Delete Listing Agreement",
+      "group": "Listings",
+      "method": "DELETE",
+      "path": "/v1/listingAgreement/{listingId}",
+      "access": "write",
+      "sideEffects": true,
+      "destructive": true,
+      "pathParams": [
+        "listingId"
+      ],
+      "notes": [
+        "Delete Listing Agreement by listing ID"
+      ],
+      "source": "doc",
+      "uncertain": [
+        "docs HTTP line says DELETE /v1/listingFeeSettings/{id} (looks like a copy-paste error); curl example uses DELETE /v1/listingAgreement/{listingId}"
+      ]
+    },
+    {
+      "id": "duplicateListingAgreement",
+      "name": "Duplicate Listing Agreement",
+      "group": "Listings",
+      "method": "POST",
+      "path": "/v1/listingAgreement/duplicate",
+      "access": "write",
+      "sideEffects": true,
+      "body": [
+        {
+          "name": "listingId",
+          "required": true,
+          "type": "int",
+          "description": "parent listing id"
+        },
+        {
+          "name": "listingIds",
+          "required": true,
+          "type": "array",
+          "description": "list of child listings ids"
+        }
+      ],
+      "exampleBodyKeys": [
+        "listingId",
+        "listingIds"
+      ],
+      "notes": [
+        "Duplicate listing agreement by listing id and listing map ids"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "getListingPriceSettings",
+      "name": "Get Listing Price Settings",
+      "group": "Listings",
+      "method": "GET",
+      "path": "/v1/listing/pricingSettings/{listingId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "listingId"
+      ],
+      "notes": [
+        "Get price settings by listing map"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "updateListingPriceSettings",
+      "name": "Update Listing Price Settings",
+      "group": "Listings",
+      "method": "PUT",
+      "path": "/v1/listing/pricingSettings/{listingId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "listingId"
+      ],
+      "exampleBodyKeys": [
+        "isAirbnbLOSActive",
+        "isBookingLOSActive",
+        "isVrboLOSActive",
+        "isExpediaLOSActive"
+      ],
+      "notes": [
+        "Update listing price settings by listing map ID"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "retrieveAListingunitsListForTheListingmap",
+      "name": "Retrieve a listingUnits list for the listingMap",
+      "group": "ListingUnits",
+      "method": "GET",
+      "path": "/v1/listingUnits/{listingMapId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "listingMapId"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "retrieveCancellationPolicies",
+      "name": "Retrieve cancellation policies",
+      "group": "Cancellation policies",
+      "method": "GET",
+      "path": "/v1/cancellationPolicies",
+      "access": "read",
+      "sideEffects": false,
+      "notes": [
+        "Get cancellation policies list"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveAirbnbCancellationPolicies",
+      "name": "Retrieve Airbnb cancellation policies",
+      "group": "Cancellation policies",
+      "method": "GET",
+      "path": "/v1/cancellationPolicies/airbnb",
+      "access": "read",
+      "sideEffects": false,
+      "notes": [
+        "Get Airbnb cancellation policies list, object id can be used as listing.airbnbCancellationPolicyId",
+        "?listingMapId= parameter can be used to get the cancellation policies applicable to a specific listing."
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveBookingcomCancellationPolicies",
+      "name": "Retrieve Booking.com cancellation policies",
+      "group": "Cancellation policies",
+      "method": "GET",
+      "path": "/v1/cancellationPolicies/booking",
+      "access": "read",
+      "sideEffects": false,
+      "notes": [
+        "Get Booking cancellation policies list, object id can be used as listing.bookingCancellationPolicyId"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveMarriottCancellationPolicies",
+      "name": "Retrieve Marriott cancellation policies",
+      "group": "Cancellation policies",
+      "method": "GET",
+      "path": "/v1/cancellationPolicies/marriott",
+      "access": "read",
+      "sideEffects": false,
+      "notes": [
+        "Get Marriott cancellation policies list, object id can be used as listing.marriottCancellationPolicyId"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveVrboCancellationPolicies",
+      "name": "Retrieve VRBO cancellation policies",
+      "group": "Cancellation policies",
+      "method": "GET",
+      "path": "/v1/cancellationPolicies/vrbo",
+      "access": "read",
+      "sideEffects": false,
+      "notes": [
+        "Get VRBO cancellation policies list, object id can be used as listing.vrboCancellationPolicyId"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "createCancellationPolicy",
+      "name": "Create cancellation policy",
+      "group": "Cancellation policies",
+      "method": "POST",
+      "path": "/v1/cancellationPolicies",
+      "access": "write",
+      "sideEffects": true,
+      "exampleBodyKeys": [
+        "name",
+        "cancellationPolicyItem"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "readCancellationPolicy",
+      "name": "Read cancellation policy",
+      "group": "Cancellation policies",
+      "method": "GET",
+      "path": "/v1/cancellationPolicies/{cancellationPolicyId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "cancellationPolicyId"
+      ],
+      "notes": [
+        "Read cancellation policy with cancellation policy items by ID"
+      ],
+      "source": "doc",
+      "uncertain": [
+        "path param name guessed from example id"
+      ]
+    },
+    {
+      "id": "updateCancellationPolicy",
+      "name": "Update cancellation policy",
+      "group": "Cancellation policies",
+      "method": "PUT",
+      "path": "/v1/cancellationPolicies/{cancellationPolicyId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "cancellationPolicyId"
+      ],
+      "exampleBodyKeys": [
+        "name",
+        "cancellationPolicyItem"
+      ],
+      "source": "doc",
+      "uncertain": [
+        "path param name guessed from example id"
+      ]
+    },
+    {
+      "id": "deleteCancellationPolicy",
+      "name": "Delete cancellation policy",
+      "group": "Cancellation policies",
+      "method": "DELETE",
+      "path": "/v1/cancellationPolicies/{cancellationPolicyId}",
+      "access": "write",
+      "sideEffects": true,
+      "destructive": true,
+      "pathParams": [
+        "cancellationPolicyId"
+      ],
+      "source": "curl-example",
+      "uncertain": [
+        "method/path taken from curl example, no explicit HTTP line in docs",
+        "path param name guessed from example id"
+      ]
+    },
+    {
+      "id": "retrieveAReservationsList",
+      "name": "Retrieve a reservations list",
+      "group": "Reservations",
+      "method": "GET",
+      "path": "/v1/reservations",
+      "access": "read",
+      "sideEffects": false,
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "int",
+          "description": "Maximum number of items in the list (default limit is 100)."
+        },
+        {
+          "name": "offset",
+          "required": false,
+          "type": "int",
+          "description": "Deprecated. Number of items to skip from beginning of the list. To retrieve next items set the parameter to 100, 200, etc. accordingly. Please migrate to curso…"
+        },
+        {
+          "name": "afterId",
+          "required": false,
+          "type": "int",
+          "description": "Reservation ID to use as cursor for pagination. Returns reservations that come after this ID in the sort order. When provided, offset is ignored. Use the id of…"
+        },
+        {
+          "name": "sortOrder",
+          "required": false,
+          "type": "string",
+          "description": "One of: arrivalDate, arrivalDateDesc, lastConversationMessageSent, lastConversationMessageSentDesc, lastConversationMessageReceived, lastConversationMessageRec…"
+        },
+        {
+          "name": "channelId",
+          "required": false,
+          "type": "int",
+          "description": "Please check here for valid channel values: Channels"
+        },
+        {
+          "name": "listingId",
+          "required": false,
+          "type": "int",
+          "description": ""
+        },
+        {
+          "name": "assigneeUserId",
+          "required": false,
+          "type": "int",
+          "description": ""
+        },
+        {
+          "name": "match",
+          "required": false,
+          "type": "string",
+          "description": "Used to search a reservation by guest name."
+        },
+        {
+          "name": "arrivalStartDate",
+          "required": false,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "arrivalEndDate",
+          "required": false,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "departureStartDate",
+          "required": false,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "departureEndDate",
+          "required": false,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "dateType",
+          "required": false,
+          "type": "string",
+          "description": "Selects which reservation date startDate and endDate apply to. One of: arrival, departure, creation, cancellation. See Filtering by date."
+        },
+        {
+          "name": "startDate",
+          "required": false,
+          "type": "date",
+          "description": "Lower bound (inclusive) for the date selected by dateType. Can be sent without endDate. Ignored when dateType is not set."
+        },
+        {
+          "name": "endDate",
+          "required": false,
+          "type": "date",
+          "description": "Upper bound (inclusive) for the date selected by dateType. Can be sent without startDate. Ignored when dateType is not set."
+        },
+        {
+          "name": "hasUnreadConversationMessages",
+          "required": false,
+          "type": "bool",
+          "description": ""
+        },
+        {
+          "name": "isStarred",
+          "required": false,
+          "type": "bool",
+          "description": ""
+        },
+        {
+          "name": "isArchived",
+          "required": false,
+          "type": "bool",
+          "description": ""
+        },
+        {
+          "name": "isPinned",
+          "required": false,
+          "type": "bool",
+          "description": ""
+        },
+        {
+          "name": "customerUserId",
+          "required": false,
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "includeResources",
+          "required": false,
+          "type": "int",
+          "description": "if includeResources flag is 1 then response object is supplied with supplementary resources, default is 0."
+        },
+        {
+          "name": "includeCancellationPolicy",
+          "required": false,
+          "type": "int",
+          "description": "If set to 1, each reservation is supplied with cancellationPolicyDetails (the immutable policy snapshot) and the channel-specific cancellation policy code fiel…"
+        },
+        {
+          "name": "latestActivityStart",
+          "required": false,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "latestActivityEnd",
+          "required": false,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "reservationAgreement",
+          "required": false,
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "guestEmail",
+          "required": false,
+          "type": "string",
+          "description": "Filter reservations by guest email address"
+        }
+      ],
+      "nested": {
+        "Filtering by date": [
+          {
+            "name": "arrival",
+            "info": "Arrival date"
+          },
+          {
+            "name": "departure",
+            "info": "Departure date"
+          },
+          {
+            "name": "creation",
+            "info": "The date the reservation was created"
+          },
+          {
+            "name": "cancellation",
+            "info": "Cancellation date. Also restricts the result to cancelled reservations."
+          }
+        ]
+      },
+      "notes": [
+        "arrivalStartDate / arrivalEndDate, departureStartDate / departureEndDate and latestActivityStart / latestActivityEnd each filter on one fixed date. dateType instead selects the date to filter on, and startDate / endDate bound it:",
+        "startDate and endDate are ignored when dateType is not set, and a dateType outside the list above applies no date filter — neither case returns an error, so check the parameter names if a response is wider than you expect.",
+        "arrival_or_departure is also accepted, but it bounds the arrival and the departure date together rather than a single date and its exact comparison differs between accounts. Filter on arrival or departure explicitly instead."
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveAReservation",
+      "name": "Retrieve a reservation",
+      "group": "Reservations",
+      "method": "GET",
+      "path": "/v1/reservations/{reservationId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "reservationId"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "retrieveReservationLogs",
+      "name": "Retrieve reservation logs",
+      "group": "Reservations",
+      "method": "GET",
+      "path": "/v1/reservations/{reservationId}/logs",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "reservationId"
+      ],
+      "query": [
+        {
+          "name": "limit",
+          "type": "integer, optional",
+          "description": "Maximum number of entries to return. Defaults to 100 when omitted, capped at 500."
+        },
+        {
+          "name": "offset",
+          "type": "integer, optional",
+          "description": "Number of entries to skip. Defaults to 0 when omitted. Negative values are clamped to 0."
+        }
+      ],
+      "notes": [
+        "Returns the audit trail for a reservation — the same field-level change history that is shown on the reservation details page in the dashboard. Each entry records a single field change, its previous and new values, when it happened, and (w…",
+        "The response envelope always includes count (total matching entries before pagination) and offset. Paginate by combining limit and offset — reservations with a long history can carry more than a thousand log entries, so callers that want e…",
+        "NOTE: The source discriminator identifies which subsystem produced the entry: reservation for changes to reservation fields, financeStandardField for changes to the standard finance fields on the reservation (base rate, cleaning fee, taxes…"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "createAReservation",
+      "name": "Create a reservation",
+      "group": "Reservations",
+      "method": "POST",
+      "path": "/v1/reservations",
+      "access": "write",
+      "sideEffects": true,
+      "query": [
+        {
+          "name": "forceOverbooking",
+          "required": false,
+          "type": "int",
+          "description": "Ignore overbooking protection"
+        },
+        {
+          "name": "provider",
+          "required": false,
+          "type": "string",
+          "description": "Updates the reservation.source field value. This can be useful information, and you may set any value here. The value is limited to 50 characters; longer value…"
+        }
+      ],
+      "notes": [
+        "NOTE: This endpoint has its own rate limit of 200 requests per 10 seconds, per account. See [Rate limits](#rate-limits).",
+        "A reservation object should be provided in the request body.",
+        "NOTE: Only 2000 (direct), 2002 (homeaway) and 2020 (partner) are supported as channelId when creating a reservation. Any other value is rejected, including the deprecated 2017 (wordpress). See Channels for the full list of channel IDs."
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "createAReservationWithCreditCardValidation",
+      "name": "Create a reservation with credit card validation",
+      "group": "Reservations",
+      "method": "POST",
+      "path": "/v1/reservations",
+      "access": "write",
+      "sideEffects": true,
+      "variantOf": "Create a reservation",
+      "query": [
+        {
+          "name": "validatePaymentMethod",
+          "required": false,
+          "type": "int",
+          "description": "Validate guest credit card"
+        }
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "createAReservationWithPriceDetails",
+      "name": "Create a reservation with price details",
+      "group": "Reservations",
+      "method": "POST",
+      "path": "/v1/reservations",
+      "access": "write",
+      "sideEffects": true,
+      "variantOf": "Create a reservation",
+      "query": [
+        {
+          "name": "forceOverbooking",
+          "required": false,
+          "type": "int",
+          "description": "Ignore overbooking protection"
+        }
+      ],
+      "nested": {
+        "Finance component object.": [
+          {
+            "name": "listingFeeSettingId",
+            "required": false,
+            "type": "int",
+            "description": "Listing fee setting ID"
+          },
+          {
+            "name": "type",
+            "required": true,
+            "type": "string",
+            "description": "Type of component (price, tax, fee, discount)"
+          },
+          {
+            "name": "name",
+            "required": true,
+            "type": "string",
+            "description": "Name of component"
+          },
+          {
+            "name": "title",
+            "required": true,
+            "type": "string",
+            "description": "Title of component"
+          },
+          {
+            "name": "alias",
+            "required": true,
+            "type": "string",
+            "description": "Alias of component"
+          },
+          {
+            "name": "quantity",
+            "required": false,
+            "type": "int",
+            "description": "Quantity of component (only if component is quantity selectable)"
+          },
+          {
+            "name": "value",
+            "required": true,
+            "type": "float",
+            "description": "Price of component"
+          },
+          {
+            "name": "total",
+            "required": true,
+            "type": "float",
+            "description": "Total amount of component"
+          },
+          {
+            "name": "isIncludedInTotalPrice",
+            "required": true,
+            "type": "int",
+            "description": "Included or not included in total price"
+          },
+          {
+            "name": "isOverriddenByUser",
+            "required": true,
+            "type": "int",
+            "description": "Is component changed or not by the client"
+          },
+          {
+            "name": "isMandatory",
+            "required": true,
+            "type": "int",
+            "description": "Component is mandatory for creating reservation or not"
+          },
+          {
+            "name": "isDeleted",
+            "required": true,
+            "type": "int",
+            "description": "Component is deleted or not by the client"
+          }
+        ]
+      },
+      "notes": [
+        "You can create a reservation with flexible price details using price calculator calculate reservation price. From the calculator response you should use components array of objects for creating reservation with price details.",
+        "Array of finance components from calculate reservation price response you should use for filling financeField object in reservation creation."
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "updateAReservation",
+      "name": "Update a reservation",
+      "group": "Reservations",
+      "method": "PUT",
+      "path": "/v1/reservations/{reservationId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "reservationId"
+      ],
+      "query": [
+        {
+          "name": "forceOverbooking",
+          "required": false,
+          "type": "int",
+          "description": "Ignore overbooking protection"
+        }
+      ],
+      "notes": [
+        "A reservation object should be provided in the request body. It’s not possible to update the listingMapId of a reservation with this request."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "cancelAReservation",
+      "name": "Cancel a reservation",
+      "group": "Reservations",
+      "method": "PUT",
+      "path": "/v1/reservations/{reservationId}/statuses/cancelled",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "reservationId"
+      ],
+      "exampleBodyKeys": [
+        "(unparsed example)"
+      ],
+      "notes": [
+        "cancelledBy JSON body parameter should be specified with value host or guest."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "cancelABookingcomReservationDueToAnInvalidCreditCardAfterReportingAboutThat",
+      "name": "Cancel a booking.com reservation due to an invalid credit card after reporting about that",
+      "group": "Reservations",
+      "method": "DELETE",
+      "path": "/v1/reservations/{reservationId}/statuses/cancelledDueToInvalidCreditCard",
+      "access": "write",
+      "sideEffects": true,
+      "destructive": true,
+      "pathParams": [
+        "reservationId"
+      ],
+      "source": "doc",
+      "uncertain": [
+        "path param name guessed from example id"
+      ]
+    },
+    {
+      "id": "reportANoShow",
+      "name": "Report a no-show",
+      "group": "Reservations",
+      "method": "PUT",
+      "path": "/v1/reservations/{reservationId}/statuses/noShow",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "reservationId"
+      ],
+      "exampleBodyKeys": [
+        "(unparsed example)"
+      ],
+      "notes": [
+        "Reports a no-show for a Booking.com reservation. This is the API equivalent of the “report no-show” action in the dashboard, and is only available for Booking.com reservations.",
+        "waivedFees optional JSON body parameter (boolean, default false) — set to true to waive the no-show fee.",
+        "Reporting a no-show fires a reservation.updated webhook. Re-reporting for the same reservation refreshes the report and can be used to toggle waivedFees."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "deleteAReservation",
+      "name": "Delete a reservation",
+      "group": "Reservations",
+      "method": "DELETE",
+      "path": "/v1/reservations/{reservationId}",
+      "access": "write",
+      "sideEffects": true,
+      "destructive": true,
+      "pathParams": [
+        "reservationId"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "calculateReservationPrice",
+      "name": "Calculate reservation price",
+      "group": "Reservation price calculation",
+      "method": "POST",
+      "path": "/v1/listings/{listingId}/calendar/priceDetails",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "listingId"
+      ],
+      "body": [
+        {
+          "name": "startingDate",
+          "required": true,
+          "type": "date",
+          "description": "Arrival date"
+        },
+        {
+          "name": "endingDate",
+          "required": true,
+          "type": "date",
+          "description": "Departure date"
+        },
+        {
+          "name": "numberOfGuests",
+          "required": true,
+          "type": "int",
+          "description": "Number of guest"
+        },
+        {
+          "name": "markup",
+          "required": false,
+          "type": "float",
+          "description": "Markup must be more then 1.0"
+        },
+        {
+          "name": "reservationCouponId",
+          "required": false,
+          "type": "int",
+          "description": "Reservation Coupon ID / How to create reservation coupon object"
+        },
+        {
+          "name": "version",
+          "required": true,
+          "type": "int",
+          "description": "Please use version 2 (version = 2)"
+        }
+      ],
+      "nested": {
+        "Price details object.": [
+          {
+            "name": "totalPrice",
+            "required": true,
+            "type": "float",
+            "description": "Calculated total price"
+          },
+          {
+            "name": "components",
+            "required": true,
+            "type": "array",
+            "description": "Price components"
+          }
+        ],
+        "Price component object.": [
+          {
+            "name": "listingFeeSettingId",
+            "required": false,
+            "type": "int",
+            "description": "Listing fee setting ID"
+          },
+          {
+            "name": "type",
+            "required": true,
+            "type": "string",
+            "description": "Type of component (price, tax, fee, discount)"
+          },
+          {
+            "name": "name",
+            "required": true,
+            "type": "string",
+            "description": "Name of component"
+          },
+          {
+            "name": "title",
+            "required": true,
+            "type": "string",
+            "description": "Title of component"
+          },
+          {
+            "name": "alias",
+            "required": true,
+            "type": "string",
+            "description": "Alias of component"
+          },
+          {
+            "name": "quantity",
+            "required": false,
+            "type": "int",
+            "description": "Quantity of component (only if component is quantity selectable)"
+          },
+          {
+            "name": "value",
+            "required": true,
+            "type": "float",
+            "description": "Price of component"
+          },
+          {
+            "name": "total",
+            "required": true,
+            "type": "float",
+            "description": "Total amount of component"
+          },
+          {
+            "name": "isIncludedInTotalPrice",
+            "required": true,
+            "type": "int",
+            "description": "Included or not included in total price"
+          },
+          {
+            "name": "isOverriddenByUser",
+            "required": true,
+            "type": "int",
+            "description": "Is component changed or not by the client"
+          },
+          {
+            "name": "isMandatory",
+            "required": true,
+            "type": "int",
+            "description": "Component is mandatory for creating reservation or not"
+          },
+          {
+            "name": "isDeleted",
+            "required": true,
+            "type": "int",
+            "description": "Component is deleted or not by the client"
+          }
+        ]
+      },
+      "exampleBodyKeys": [
+        "(unparsed example)"
+      ],
+      "notes": [
+        "NOTE: This endpoint has its own rate limit of 400 requests per 10 seconds, per account. See [Rate limits](#rate-limits).",
+        "This API was updated on 2022-11-01. If you use API version 1 (GET request) we recommend to migrate to API version 2 because previous version is deprecated. It is quite similar with previous version but allow you to create reservation with …",
+        "If you need to use reservation coupon discount you should create reservation coupon object before price calculation and then calculate price by passing reservationCouponId. For getting reservationCouponId please follow create reservation c…"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "calculateReservationPriceWithExtras",
+      "name": "Calculate reservation price with extras",
+      "group": "Reservation price calculation",
+      "method": "POST",
+      "path": "/v1/listings/{listingId}/calendar/priceDetails",
+      "access": "read",
+      "sideEffects": false,
+      "variantOf": "Calculate reservation price",
+      "pathParams": [
+        "listingId"
+      ],
+      "body": [
+        {
+          "name": "startingDate",
+          "required": true,
+          "type": "date",
+          "description": "Arrival date"
+        },
+        {
+          "name": "endingDate",
+          "required": true,
+          "type": "date",
+          "description": "Departure date"
+        },
+        {
+          "name": "numberOfGuests",
+          "required": true,
+          "type": "int",
+          "description": "Number of guest"
+        },
+        {
+          "name": "markup",
+          "required": false,
+          "type": "float",
+          "description": "Markup must be more then 1.0"
+        },
+        {
+          "name": "reservationCouponId",
+          "required": false,
+          "type": "int",
+          "description": "Reservation Coupon ID"
+        },
+        {
+          "name": "version",
+          "required": true,
+          "type": "int",
+          "description": "Please use version 2 (version = 2)"
+        },
+        {
+          "name": "components",
+          "required": false,
+          "type": "array",
+          "description": "Components for midifying or adding extras (please check example)"
+        }
+      ],
+      "nested": {
+        "Price details object.": [
+          {
+            "name": "totalPrice",
+            "required": true,
+            "type": "float",
+            "description": "Calculated total price"
+          },
+          {
+            "name": "components",
+            "required": true,
+            "type": "array",
+            "description": "Price components"
+          }
+        ],
+        "Price component object.": [
+          {
+            "name": "listingFeeSettingId",
+            "required": false,
+            "type": "int",
+            "description": "Listing fee setting ID"
+          },
+          {
+            "name": "type",
+            "required": true,
+            "type": "string",
+            "description": "Type of component (price, tax, fee, discount)"
+          },
+          {
+            "name": "name",
+            "required": true,
+            "type": "string",
+            "description": "Name of component"
+          },
+          {
+            "name": "title",
+            "required": true,
+            "type": "string",
+            "description": "Title of component"
+          },
+          {
+            "name": "alias",
+            "required": true,
+            "type": "string",
+            "description": "Alias of component"
+          },
+          {
+            "name": "quantity",
+            "required": false,
+            "type": "int",
+            "description": "Quantity of component (only if component is quantity selectable)"
+          },
+          {
+            "name": "value",
+            "required": true,
+            "type": "float",
+            "description": "Price of component"
+          },
+          {
+            "name": "total",
+            "required": true,
+            "type": "float",
+            "description": "Total amount of component"
+          },
+          {
+            "name": "isIncludedInTotalPrice",
+            "required": true,
+            "type": "int",
+            "description": "Included or not included in total price"
+          },
+          {
+            "name": "isOverriddenByUser",
+            "required": true,
+            "type": "int",
+            "description": "Is component changed or not by the client"
+          },
+          {
+            "name": "isMandatory",
+            "required": true,
+            "type": "int",
+            "description": "Component is mandatory for creating reservation or not"
+          },
+          {
+            "name": "isDeleted",
+            "required": true,
+            "type": "int",
+            "description": "Component is deleted or not by the client"
+          }
+        ]
+      },
+      "exampleBodyKeys": [
+        "startingDate",
+        "endingDate",
+        "numberOfGuests",
+        "version",
+        "components"
+      ],
+      "notes": [
+        "You can add not mandatory extras (mondatory is added automatically) in total price calculation request and get total price and components for creating new reservation with print components in it.",
+        "For getting list of available extras please check Listing fee settings"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "setManualValueForPriceComponent",
+      "name": "Set manual value for price component",
+      "group": "Reservation price calculation",
+      "method": "POST",
+      "path": "/v1/listings/{listingId}/calendar/priceDetails",
+      "access": "read",
+      "sideEffects": false,
+      "variantOf": "Calculate reservation price",
+      "pathParams": [
+        "listingId"
+      ],
+      "body": [
+        {
+          "name": "startingDate",
+          "required": true,
+          "type": "date",
+          "description": "Arrival date"
+        },
+        {
+          "name": "endingDate",
+          "required": true,
+          "type": "date",
+          "description": "Departure date"
+        },
+        {
+          "name": "numberOfGuests",
+          "required": true,
+          "type": "int",
+          "description": "Number of guest"
+        },
+        {
+          "name": "markup",
+          "required": false,
+          "type": "float",
+          "description": "Markup must be more then 1.0"
+        },
+        {
+          "name": "reservationCouponId",
+          "required": false,
+          "type": "int",
+          "description": "Reservation Coupon ID"
+        },
+        {
+          "name": "version",
+          "required": true,
+          "type": "int",
+          "description": "Please use version 2 (version = 2)"
+        },
+        {
+          "name": "components",
+          "required": false,
+          "type": "array",
+          "description": "Components for midifying or adding extras (please check example)"
+        }
+      ],
+      "nested": {
+        "Price details object.": [
+          {
+            "name": "totalPrice",
+            "required": true,
+            "type": "float",
+            "description": "Calculated total price"
+          },
+          {
+            "name": "components",
+            "required": true,
+            "type": "array",
+            "description": "Price components"
+          }
+        ],
+        "Price component object.": [
+          {
+            "name": "listingFeeSettingId",
+            "required": false,
+            "type": "int",
+            "description": "Listing fee setting ID"
+          },
+          {
+            "name": "type",
+            "required": true,
+            "type": "string",
+            "description": "Type of component (price, tax, fee, discount)"
+          },
+          {
+            "name": "name",
+            "required": true,
+            "type": "string",
+            "description": "Name of component"
+          },
+          {
+            "name": "title",
+            "required": true,
+            "type": "string",
+            "description": "Title of component"
+          },
+          {
+            "name": "alias",
+            "required": true,
+            "type": "string",
+            "description": "Alias of component"
+          },
+          {
+            "name": "quantity",
+            "required": false,
+            "type": "int",
+            "description": "Quantity of component (only if component is quantity selectable)"
+          },
+          {
+            "name": "value",
+            "required": true,
+            "type": "float",
+            "description": "Price of component"
+          },
+          {
+            "name": "total",
+            "required": true,
+            "type": "float",
+            "description": "Total amount of component"
+          },
+          {
+            "name": "isIncludedInTotalPrice",
+            "required": true,
+            "type": "int",
+            "description": "Included or not included in total price"
+          },
+          {
+            "name": "isOverriddenByUser",
+            "required": true,
+            "type": "int",
+            "description": "Is component changed or not by the client"
+          },
+          {
+            "name": "isMandatory",
+            "required": true,
+            "type": "int",
+            "description": "Component is mandatory for creating reservation or not"
+          },
+          {
+            "name": "isDeleted",
+            "required": true,
+            "type": "int",
+            "description": "Component is deleted or not by the client"
+          }
+        ]
+      },
+      "exampleBodyKeys": [
+        "startingDate",
+        "endingDate",
+        "numberOfGuests",
+        "version",
+        "components"
+      ],
+      "notes": [
+        "You can set value of any component manually. You should set for such components flag isOverriddenByUser = 1 and value = your value. Please check next examples."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "updateReservationWithPriceComponents",
+      "name": "Update reservation with price components",
+      "group": "Reservation price calculation",
+      "method": "PUT",
+      "path": "/v1/reservations/{reservationId}",
+      "access": "write",
+      "sideEffects": true,
+      "variantOf": "Update a reservation",
+      "pathParams": [
+        "reservationId"
+      ],
+      "exampleBodyKeys": [
+        "financeField",
+        "totalPrice"
+      ],
+      "notes": [
+        "You can also update price details component in reservation by updating reservation.",
+        "Please note that all fields must be submitted in the request because not specified fields will be deleted.",
+        "Get financeFields from price breakdown you can by retrieving a reservation then update the value and pass with ID with reservation update request."
+      ],
+      "source": "curl-example",
+      "uncertain": [
+        "method/path taken from curl example, no explicit HTTP line in docs",
+        "path param name guessed from example id"
+      ]
+    },
+    {
+      "id": "deleteFinanceFieldComponents",
+      "name": "Delete finance field components",
+      "group": "Reservation price calculation",
+      "method": "PUT",
+      "path": "/v1/reservations/{reservationId}",
+      "access": "write",
+      "sideEffects": true,
+      "variantOf": "Update a reservation",
+      "pathParams": [
+        "reservationId"
+      ],
+      "exampleBodyKeys": [
+        "financeField",
+        "totalPrice"
+      ],
+      "notes": [
+        "To remove a component, you need to pass a flag isDeleted equals to 1",
+        "Also, it is needed to adapt totalPrice if it affects total price",
+        "Please check example."
+      ],
+      "source": "curl-example",
+      "uncertain": [
+        "method/path taken from curl example, no explicit HTTP line in docs",
+        "path param name guessed from example id"
+      ]
+    },
+    {
+      "id": "retrieveFinanceFields",
+      "name": "Retrieve finance fields",
+      "group": "Finance fields",
+      "method": "GET",
+      "path": "/v1/financeField/{reservationId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "reservationId"
+      ],
+      "exampleBodyKeys": [
+        "value",
+        "isIncludedInTotalPrice",
+        "isOverriddenByUser"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "updateFinanceField",
+      "name": "Update finance field",
+      "group": "Finance fields",
+      "method": "PUT",
+      "path": "/v1/financeField/{reservationId}/{financeFieldId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "reservationId",
+        "financeFieldId"
+      ],
+      "exampleBodyKeys": [
+        "value",
+        "isIncludedInTotalPrice",
+        "isOverriddenByUser"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "addCreditCard",
+      "name": "Add credit card",
+      "group": "Reservation Payment Cards",
+      "method": "POST",
+      "path": "/v1/paymentCards/{reservationId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "reservationId"
+      ],
+      "exampleBodyKeys": [
+        "ccName",
+        "ccNumber",
+        "ccExpirationYear",
+        "ccExpirationMonth",
+        "ccCvc",
+        "isDefault"
+      ],
+      "source": "doc",
+      "uncertain": [
+        "path param name guessed from example id",
+        "path param names guessed; docs show only numeric example ids"
+      ]
+    },
+    {
+      "id": "addPaymentMethodId",
+      "name": "Add payment method ID",
+      "group": "Reservation Payment Cards",
+      "method": "POST",
+      "path": "/v1/paymentCards/{reservationId}/addPaymentMethodId",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "reservationId"
+      ],
+      "exampleBodyKeys": [
+        "paymentMethodId"
+      ],
+      "source": "doc",
+      "uncertain": [
+        "path param name guessed from example id",
+        "path param names guessed; docs show only numeric example ids"
+      ]
+    },
+    {
+      "id": "setDefaultPaymentCard",
+      "name": "Set default payment card",
+      "group": "Reservation Payment Cards",
+      "method": "PUT",
+      "path": "/v1/paymentCards/{reservationId}/defaultPaymentMethod/{paymentCardId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "reservationId",
+        "paymentCardId"
+      ],
+      "source": "doc",
+      "uncertain": [
+        "path param name guessed from example id",
+        "path param names guessed; docs show only numeric example ids"
+      ]
+    },
+    {
+      "id": "reportAnInvalidPaymentCardForBookingcom",
+      "name": "Report an invalid payment card for booking.com",
+      "group": "Reservation Payment Cards",
+      "method": "PUT",
+      "path": "/v1/paymentCards/{reservationId}/reportInvalidCard",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "reservationId"
+      ],
+      "source": "doc",
+      "uncertain": [
+        "path param name guessed from example id",
+        "path param names guessed; docs show only numeric example ids"
+      ]
+    },
+    {
+      "id": "retrieveReservationsPaymentMethods",
+      "name": "Retrieve reservations payment methods",
+      "group": "Reservation Payment Methods",
+      "method": "GET",
+      "path": "/v1/reservations/paymentMethods",
+      "access": "read",
+      "sideEffects": false,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveAReservationRentalAgreement",
+      "name": "Retrieve a reservation rental agreement",
+      "group": "Reservation Rental agreement",
+      "method": "GET",
+      "path": "/v1/reservations/{reservationId}/rentalAgreement",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "reservationId"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "retrieveAMessageTemplatesListForTheConversationWithFilledPlaceholders",
+      "name": "Retrieve a message templates list for the conversation with filled placeholders",
+      "group": "Reservation message templates",
+      "method": "GET",
+      "path": "/v1/reservations/{reservationId}/messageTemplates",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "reservationId"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "retrieveAMessageTemplateForTheConversationWithFilledPlaceholders",
+      "name": "Retrieve a message template for the conversation with filled placeholders",
+      "group": "Reservation message templates",
+      "method": "GET",
+      "path": "/v1/reservations/{reservationId}/messageTemplates/{messageTemplateId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "reservationId",
+        "messageTemplateId"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "retrieveACalendar",
+      "name": "Retrieve a calendar",
+      "group": "Calendar",
+      "method": "GET",
+      "path": "/v1/listings/{listingId}/calendar",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "listingId"
+      ],
+      "query": [
+        {
+          "name": "startDate",
+          "required": false,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "endDate",
+          "required": false,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "includeResources",
+          "required": false,
+          "type": "int",
+          "description": "if includeResources flag is 1 then response objects are supplied with supplementary resources, default is 0."
+        }
+      ],
+      "notes": [
+        "Calendar is just an array of calendar day objects for dates selected."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "updateTheCalendar",
+      "name": "Update the calendar",
+      "group": "Calendar",
+      "method": "PUT",
+      "path": "/v1/listings/{listingId}/calendar",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "listingId"
+      ],
+      "exampleBodyKeys": [
+        "startDate",
+        "endDate",
+        "isAvailable",
+        "isProcessed",
+        "price",
+        "minimumStay",
+        "maximumStay",
+        "closedOnArrival",
+        "closedOnDeparture",
+        "note"
+      ],
+      "notes": [
+        "To block/unblock calendar (for multi-unit and single-unit listings):",
+        "A calendar day object should be provided in the request body. Additionally starDate and endDate parameters should be specified to define dates interval to update."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "updateTheCalendarOfMultiUnitListing",
+      "name": "Update the calendar of multi unit listing",
+      "group": "Calendar",
+      "method": "PUT",
+      "path": "/v1/listings/{listingId}/calendar",
+      "access": "write",
+      "sideEffects": true,
+      "variantOf": "Update the calendar",
+      "pathParams": [
+        "listingId"
+      ],
+      "exampleBodyKeys": [
+        "startDate",
+        "endDate",
+        "desiredUnitsToSell",
+        "price",
+        "minimumStay",
+        "maximumStay",
+        "closedOnArrival",
+        "closedOnDeparture",
+        "note"
+      ],
+      "notes": [
+        "A calendar day object should be provided in the request body. Additionally starDate and endDate parameters should be specified to define dates interval to update. DesiredUnitsToSell - Number of available units of this day. Regarding this v…"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "batchCalendarUpdate",
+      "name": "Batch calendar update",
+      "group": "Calendar",
+      "method": "PUT",
+      "path": "/v1/listings/{listingId}/calendarIntervals",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "listingId"
+      ],
+      "exampleBodyKeys": [
+        "[array] startDate,endDate,isAvailable,price,minimumStay,maximumStay,closedOnArrival,closedOnDeparture,note"
+      ],
+      "notes": [
+        "An array of calendar day objects should be provided in the request body. Additionally starDate and endDate parameters should be specified to define dates interval to update. Number of intervals to send in one request can’t be more than 200."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "retrieveAConversationsList",
+      "name": "Retrieve a conversations list",
+      "group": "Conversations",
+      "method": "GET",
+      "path": "/v1/conversations",
+      "access": "read",
+      "sideEffects": false,
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "int",
+          "description": "Maximum number of items in the list."
+        },
+        {
+          "name": "offset",
+          "required": false,
+          "type": "int",
+          "description": "Number of items to skip from beginning of the list."
+        },
+        {
+          "name": "reservationId",
+          "required": false,
+          "type": "int",
+          "description": "reservation id"
+        },
+        {
+          "name": "includeResources",
+          "required": false,
+          "type": "int",
+          "description": "if includeResources flag is 1 then response objects are supplied with supplementary resources, default is 0."
+        }
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveAConversationsListForTheReservation",
+      "name": "Retrieve a conversations list for the reservation",
+      "group": "Conversations",
+      "method": "GET",
+      "path": "/v1/reservations/{reservationId}/conversations",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "reservationId"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "retrieveAConversationObject",
+      "name": "Retrieve a conversation object",
+      "group": "Conversations",
+      "method": "GET",
+      "path": "/v1/conversations/{conversationId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "conversationId"
+      ],
+      "query": [
+        {
+          "name": "includeResources",
+          "required": false,
+          "type": "int",
+          "description": "if includeResources flag is 1 then response object is supplied with supplementary resources, default is 0."
+        }
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "retrieveConversationMessagesList",
+      "name": "Retrieve conversation messages list",
+      "group": "Conversations",
+      "method": "GET",
+      "path": "/v1/conversations/{conversationId}/messages",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "conversationId"
+      ],
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "int",
+          "description": "Maximum number of items in the list."
+        },
+        {
+          "name": "offset",
+          "required": false,
+          "type": "int",
+          "description": "Number of items to skip from beginning of the list."
+        },
+        {
+          "name": "includeScheduledMessages",
+          "required": false,
+          "type": "int",
+          "description": "Return messages of all the statuses or not"
+        }
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "retrieveConversationMessage",
+      "name": "Retrieve conversation message",
+      "group": "Conversations",
+      "method": "GET",
+      "path": "/v1/conversations/{conversationId}/messages/{conversationMessageId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "conversationId",
+        "conversationMessageId"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "sendConversationMessage",
+      "name": "Send conversation message",
+      "group": "Conversations",
+      "method": "POST",
+      "path": "/v1/conversations/{conversationId}/messages",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "conversationId"
+      ],
+      "exampleBodyKeys": [
+        "body",
+        "communicationType"
+      ],
+      "notes": [
+        "NOTE: This endpoint has its own rate limit of 30 requests per minute, per account. See [Rate limits](#rate-limits).",
+        "A conversation message object should be provided in the request body. We do not support sending attachments in the message."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "retrieveAMessageTemplatesList",
+      "name": "Retrieve a message templates list",
+      "group": "Message templates",
+      "method": "GET",
+      "path": "/v1/messageTemplates",
+      "access": "read",
+      "sideEffects": false,
+      "query": [
+        {
+          "name": "messageTemplateGroupId",
+          "required": false,
+          "type": "int",
+          "description": "message template grpup id."
+        },
+        {
+          "name": "channelId",
+          "required": false,
+          "type": "int",
+          "description": "channel id. Please check here for valid channel values: Channels"
+        },
+        {
+          "name": "listingMapId",
+          "required": false,
+          "type": "int",
+          "description": "listing map id"
+        },
+        {
+          "name": "reservationId",
+          "required": false,
+          "type": "int",
+          "description": "reservation id"
+        }
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveAMessageTemplate",
+      "name": "Retrieve a message template",
+      "group": "Message templates",
+      "method": "GET",
+      "path": "/v1/messageTemplates/{messageTemplateId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "messageTemplateId"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "retrieveAnAmenitiesList",
+      "name": "Retrieve an amenities list",
+      "group": "Amenities",
+      "method": "GET",
+      "path": "/v1/amenities",
+      "access": "read",
+      "sideEffects": false,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveABedTypesList",
+      "name": "Retrieve a bed types list",
+      "group": "Bed types",
+      "method": "GET",
+      "path": "/v1/bedTypes",
+      "access": "read",
+      "sideEffects": false,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveAPropertyTypesList",
+      "name": "Retrieve a property types list",
+      "group": "Property Types",
+      "method": "GET",
+      "path": "/v1/propertyTypes",
+      "access": "read",
+      "sideEffects": false,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveAWebhookLogList",
+      "name": "Retrieve a webhook log list",
+      "group": "Reservation webhook logs",
+      "method": "GET",
+      "path": "/v1/reservationWebhooklogs",
+      "access": "read",
+      "sideEffects": false,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveAUnifiedWebhookLogList",
+      "name": "Retrieve a unified webhook log list",
+      "group": "Unified webhook logs",
+      "method": "GET",
+      "path": "/v1/unifiedWebhookLogs",
+      "access": "read",
+      "sideEffects": false,
+      "source": "doc",
+      "uncertain": [
+        "docs HTTP line says /v1/unifiedWebhookId; curl example uses /v1/unifiedWebhookLogs (chosen)"
+      ],
+      "pathParams": []
+    },
+    {
+      "id": "retrieveAConversationmessageWebhookLogList",
+      "name": "Retrieve a ConversationMessage webhook log list",
+      "group": "ConversationMessage webhook logs",
+      "method": "GET",
+      "path": "/v1/conversationMessageWebhooklogs",
+      "access": "read",
+      "sideEffects": false,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveCustomReservationFieldsDeprecated",
+      "name": "Retrieve custom reservation fields",
+      "group": "Custom reservation field (deprecated, use new custom field endpoints instead)",
+      "method": "GET",
+      "path": "/v1/reservations/customFields",
+      "access": "read",
+      "sideEffects": false,
+      "deprecated": true,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveCustomFields",
+      "name": "Retrieve custom fields",
+      "group": "Custom field (new)",
+      "method": "GET",
+      "path": "/v1/customFields",
+      "access": "read",
+      "sideEffects": false,
+      "query": [
+        {
+          "name": "limit",
+          "info": "100 | max is 500"
+        },
+        {
+          "name": "offset",
+          "info": "0 | "
+        },
+        {
+          "name": "objectType",
+          "info": "null | one of the following: reservation, listing, task"
+        }
+      ],
+      "notes": [
+        "If object type query param is not specified all custom fields are returned"
+      ],
+      "source": "doc",
+      "uncertain": [
+        "docs HTTP line says /v1/reservations/customFields (same as deprecated endpoint); curl example uses /v1/customFields (chosen)"
+      ],
+      "pathParams": []
+    },
+    {
+      "id": "createACustomField",
+      "name": "Create a custom field",
+      "group": "Custom field (new)",
+      "method": "POST",
+      "path": "/v1/customFields",
+      "access": "write",
+      "sideEffects": true,
+      "exampleBodyKeys": [
+        "name",
+        "varName",
+        "possibleValues",
+        "type",
+        "objectType",
+        "isPublic",
+        "sortOrder"
+      ],
+      "notes": [
+        "You can create a custom field by this endpoint. See new custom field object description for available options. To create a custom field of dropdown type, pass possibleValues field as follows: [{\"value\":\"custom field value\",\"label\":\"custom …"
+      ],
+      "source": "curl-example",
+      "uncertain": [
+        "method/path taken from curl example, no explicit HTTP line in docs"
+      ],
+      "pathParams": []
+    },
+    {
+      "id": "updateACustomField",
+      "name": "Update a custom field",
+      "group": "Custom field (new)",
+      "method": "PUT",
+      "path": "/v1/customFields/{customFieldId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "customFieldId"
+      ],
+      "exampleBodyKeys": [
+        "name",
+        "varName",
+        "possibleValues",
+        "type",
+        "objectType",
+        "isPublic",
+        "sortOrder"
+      ],
+      "notes": [
+        "You can update a custom field by this endpoint. See new custom field object description for available options. You shouldn’t edit a custom field of dropdown type. It is possible to change a custom field of dropdown type to another type, bu…"
+      ],
+      "source": "curl-example",
+      "uncertain": [
+        "method/path taken from curl example, no explicit HTTP line in docs",
+        "path param name guessed from example id"
+      ]
+    },
+    {
+      "id": "deleteACustomField",
+      "name": "Delete a custom field",
+      "group": "Custom field (new)",
+      "method": "DELETE",
+      "path": "/v1/customFields/{customFieldId}",
+      "access": "write",
+      "sideEffects": true,
+      "destructive": true,
+      "pathParams": [
+        "customFieldId"
+      ],
+      "notes": [
+        "You can delete a custom field by this endpoint. This endpoint might return error if removing the custom field is not allowed."
+      ],
+      "source": "curl-example",
+      "uncertain": [
+        "method/path taken from curl example, no explicit HTTP line in docs",
+        "path param name guessed from example id"
+      ]
+    },
+    {
+      "id": "countryCodesAndCountriesList",
+      "name": "Country codes and countries list",
+      "group": "Common information endpoints",
+      "method": "GET",
+      "path": "/v1/countries",
+      "access": "read",
+      "sideEffects": false,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "currencyCodesAndCurrenciesList",
+      "name": "Currency codes and currencies list",
+      "group": "Common information endpoints",
+      "method": "GET",
+      "path": "/v1/currencies",
+      "access": "read",
+      "sideEffects": false,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "languageCodesAndLanguagesList",
+      "name": "Language codes and languages list",
+      "group": "Common information endpoints",
+      "method": "GET",
+      "path": "/v1/languages",
+      "access": "read",
+      "sideEffects": false,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "timezonesList",
+      "name": "Timezones list",
+      "group": "Common information endpoints",
+      "method": "GET",
+      "path": "/v1/timezones",
+      "access": "read",
+      "sideEffects": false,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveStripePublishableApiKeyDeprecated",
+      "name": "Retrieve Stripe publishable API key (deprecated)",
+      "group": "Stripe",
+      "method": "GET",
+      "path": "/v1/stripe/publishableKey",
+      "access": "read",
+      "sideEffects": false,
+      "deprecated": true,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveStripePublishableApiKey",
+      "name": "Retrieve Stripe publishable API key",
+      "group": "Stripe",
+      "method": "GET",
+      "path": "/v1/stripe/publishableKey/{listingMapId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "listingMapId"
+      ],
+      "notes": [
+        "This endpoint provides Connect Stripe publishable API key."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "createStripeSetupIntentDeprecated",
+      "name": "Create stripe setup intent (deprecated)",
+      "group": "Stripe",
+      "method": "POST",
+      "path": "/v1/stripe/createSetupIntent",
+      "access": "write",
+      "sideEffects": true,
+      "deprecated": true,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "createStripeSetupIntent",
+      "name": "Create stripe setup intent",
+      "group": "Stripe",
+      "method": "POST",
+      "path": "/v1/stripe/createSetupIntent/{listingMapId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "listingMapId"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "financeStandardFields",
+      "name": "Finance Standard Fields",
+      "group": "Financial Reporting",
+      "method": "GET",
+      "path": "/v1/financeStandardField/reservation/{reservationId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "reservationId"
+      ],
+      "notes": [
+        "Get finance standard fields by reservation ID"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "financeCalculatedFields",
+      "name": "Finance Calculated Fields",
+      "group": "Financial Reporting",
+      "method": "GET",
+      "path": "/v1/financeCalculatedField/reservation/{reservationId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "reservationId"
+      ],
+      "notes": [
+        "Get finance calculated fields by reservation ID"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "financeCustomFormulas",
+      "name": "Finance Custom Formulas",
+      "group": "Financial Reporting",
+      "method": "GET",
+      "path": "/v1/financeCustomFormula",
+      "access": "read",
+      "sideEffects": false,
+      "notes": [
+        "Get finance custom formulas"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "financeStandardReport",
+      "name": "Finance Standard Report",
+      "group": "Financial Reporting",
+      "method": "POST",
+      "path": "/v1/finance/report/standard",
+      "access": "read",
+      "sideEffects": false,
+      "body": [
+        {
+          "name": "listingMapIds[]",
+          "required": false,
+          "type": "int[]",
+          "description": "Array of Listing IDs"
+        },
+        {
+          "name": "fromDate",
+          "required": false,
+          "type": "date string",
+          "description": "Y-m-d"
+        },
+        {
+          "name": "toDate",
+          "required": false,
+          "type": "date string",
+          "description": "Y-m-d"
+        },
+        {
+          "name": "dateType",
+          "required": false,
+          "type": "float",
+          "description": "Can be one of the following: arrivalDate, departureDate, reservationDate"
+        },
+        {
+          "name": "channelIds[]",
+          "required": false,
+          "type": "int[]",
+          "description": "Array of channel ids Please check here for valid channel values: Channels"
+        },
+        {
+          "name": "statuses[]",
+          "required": false,
+          "type": "string[]",
+          "description": "Array of reservation statuses"
+        },
+        {
+          "name": "format",
+          "required": false,
+          "type": "string",
+          "description": "csv"
+        },
+        {
+          "name": "sortBy",
+          "required": false,
+          "type": "string",
+          "description": "Field to sort by"
+        },
+        {
+          "name": "sortOrder",
+          "required": false,
+          "type": "string",
+          "description": "Can be one of the following: asc, desc"
+        },
+        {
+          "name": "delimiter",
+          "required": false,
+          "type": "string",
+          "description": "Can be one of the following: comma, tab"
+        }
+      ],
+      "form": [
+        "listingMapIds[0]",
+        "fromDate",
+        "toDate",
+        "dateType",
+        "channelIds[0]",
+        "statuses[0]",
+        "format",
+        "sortBy",
+        "sortOrder",
+        "delimiter"
+      ],
+      "notes": [
+        "Retrieve standard fields report",
+        "Parameters can be sent using POST form data:"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "financeConsolidatedReport",
+      "name": "Finance Consolidated Report",
+      "group": "Financial Reporting",
+      "method": "POST",
+      "path": "/v1/finance/report/consolidated",
+      "access": "read",
+      "sideEffects": false,
+      "body": [
+        {
+          "name": "listingMapIds[]",
+          "required": false,
+          "type": "int[]",
+          "description": "Array of Listing IDs"
+        },
+        {
+          "name": "fromDate",
+          "required": false,
+          "type": "date string",
+          "description": "Y-m-d"
+        },
+        {
+          "name": "toDate",
+          "required": false,
+          "type": "date string",
+          "description": "Y-m-d"
+        },
+        {
+          "name": "dateType",
+          "required": false,
+          "type": "float",
+          "description": "Can be one of the following: arrivalDate, departureDate, reservationDate"
+        },
+        {
+          "name": "channelIds[]",
+          "required": false,
+          "type": "int[]",
+          "description": "Array of channel ids Please check here for valid channel values: Channels"
+        },
+        {
+          "name": "statuses[]",
+          "required": false,
+          "type": "string[]",
+          "description": "Array of reservation statuses"
+        },
+        {
+          "name": "format",
+          "required": true,
+          "type": "string",
+          "description": "csv or json"
+        },
+        {
+          "name": "sortBy",
+          "required": false,
+          "type": "string",
+          "description": "Field to sort by"
+        },
+        {
+          "name": "sortOrder",
+          "required": false,
+          "type": "string",
+          "description": "Can be one of the following: asc, desc"
+        },
+        {
+          "name": "delimiter",
+          "required": false,
+          "type": "string",
+          "description": "Can be one of the following: comma, tab"
+        }
+      ],
+      "form": [
+        "listingMapIds[0]",
+        "fromDate",
+        "toDate",
+        "dateType",
+        "channelIds[0]",
+        "statuses[0]",
+        "format",
+        "sortBy",
+        "sortOrder",
+        "delimiter"
+      ],
+      "notes": [
+        "Retrieve Consolidated report",
+        "Parameters can be sent using POST form data:"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "financeCalculatedReport",
+      "name": "Finance Calculated Report",
+      "group": "Financial Reporting",
+      "method": "POST",
+      "path": "/v1/finance/report/calculated",
+      "access": "read",
+      "sideEffects": false,
+      "body": [
+        {
+          "name": "listingMapIds[]",
+          "required": false,
+          "type": "int[]",
+          "description": "Array of Listing IDs"
+        },
+        {
+          "name": "fromDate",
+          "required": false,
+          "type": "date string",
+          "description": "Y-m-d"
+        },
+        {
+          "name": "toDate",
+          "required": false,
+          "type": "date string",
+          "description": "Y-m-d"
+        },
+        {
+          "name": "dateType",
+          "required": false,
+          "type": "float",
+          "description": "Can be one of the following: arrivalDate, departureDate, reservationDate"
+        },
+        {
+          "name": "channelIds[]",
+          "required": false,
+          "type": "int[]",
+          "description": "Array of channel ids Please check here for valid channel values: Channels"
+        },
+        {
+          "name": "statuses[]",
+          "required": false,
+          "type": "string[]",
+          "description": "Array of reservation statuses"
+        },
+        {
+          "name": "format",
+          "required": true,
+          "type": "string",
+          "description": "csv"
+        },
+        {
+          "name": "sortBy",
+          "required": false,
+          "type": "string",
+          "description": "Field to sort by"
+        },
+        {
+          "name": "sortOrder",
+          "required": false,
+          "type": "string",
+          "description": "Can be one of the following: asc, desc"
+        },
+        {
+          "name": "delimiter",
+          "required": false,
+          "type": "string",
+          "description": "Can be one of the following: comma, tab"
+        }
+      ],
+      "form": [
+        "listingMapIds[0]",
+        "fromDate",
+        "toDate",
+        "dateType",
+        "channelIds[0]",
+        "statuses[0]",
+        "format",
+        "sortBy",
+        "sortOrder",
+        "delimiter"
+      ],
+      "notes": [
+        "Retrieve Calculated report",
+        "Parameters can be sent using POST form data:"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "listingFinancialsReport",
+      "name": "Listing Financials Report",
+      "group": "Financial Reporting",
+      "method": "POST",
+      "path": "/v1/finance/report/listingFinancials",
+      "access": "read",
+      "sideEffects": false,
+      "body": [
+        {
+          "name": "listingMapIds[]",
+          "required": false,
+          "type": "int[]",
+          "description": "Array of Listing IDs"
+        },
+        {
+          "name": "fromDate",
+          "required": false,
+          "type": "date string",
+          "description": "Y-m-d"
+        },
+        {
+          "name": "toDate",
+          "required": false,
+          "type": "date string",
+          "description": "Y-m-d"
+        },
+        {
+          "name": "dateType",
+          "required": false,
+          "type": "float",
+          "description": "Can be one of the following: arrivalDate, departureDate, reservationDate"
+        },
+        {
+          "name": "channelIds[]",
+          "required": false,
+          "type": "int[]",
+          "description": "Array of channel ids Please check here for valid channel values: Channels"
+        },
+        {
+          "name": "statuses[]",
+          "required": false,
+          "type": "string[]",
+          "description": "Array of reservation statuses"
+        },
+        {
+          "name": "format",
+          "required": true,
+          "type": "string",
+          "description": "csv or json"
+        },
+        {
+          "name": "sortBy",
+          "required": false,
+          "type": "string",
+          "description": "Field to sort by"
+        },
+        {
+          "name": "sortOrder",
+          "required": false,
+          "type": "string",
+          "description": "Can be one of the following: asc, desc"
+        },
+        {
+          "name": "delimiter",
+          "required": false,
+          "type": "string",
+          "description": "Can be one of the following: comma, tab"
+        }
+      ],
+      "form": [
+        "listingMapIds[0]",
+        "fromDate",
+        "toDate",
+        "dateType",
+        "channelIds[0]",
+        "statuses[0]",
+        "format",
+        "sortBy",
+        "sortOrder",
+        "delimiter"
+      ],
+      "notes": [
+        "Retrieve Listing Financials Report",
+        "Parameters can be sent using POST form data:"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "accountTaxSettings",
+      "name": "Account Tax Settings",
+      "group": "Tax Settings",
+      "method": "GET",
+      "path": "/v1/accountTaxSettings",
+      "access": "read",
+      "sideEffects": false,
+      "nested": {
+        "Age condition object": [
+          {
+            "name": "id",
+            "type": "int",
+            "description": "Age condition id"
+          },
+          {
+            "name": "accountId",
+            "type": "int",
+            "description": "Account the condition belongs to"
+          },
+          {
+            "name": "accountTaxSettingsId",
+            "type": "int or null",
+            "description": "Set when the condition belongs to an account tax setting"
+          },
+          {
+            "name": "listingTaxSettingsId",
+            "type": "int or null",
+            "description": "Set when the condition belongs to a listing tax setting (exactly one of the two ids is set)"
+          },
+          {
+            "name": "infantTo",
+            "type": "int or null",
+            "description": "Infant bracket: ages 0 up to and including this value"
+          },
+          {
+            "name": "infantValue",
+            "type": "float or null",
+            "description": "Tax value applied to infants"
+          },
+          {
+            "name": "childFrom",
+            "type": "int or null",
+            "description": "Child bracket lower bound (inclusive)"
+          },
+          {
+            "name": "childTo",
+            "type": "int or null",
+            "description": "Child bracket upper bound (inclusive)"
+          },
+          {
+            "name": "childValue",
+            "type": "float or null",
+            "description": "Tax value applied to children"
+          },
+          {
+            "name": "valueType",
+            "type": "string",
+            "description": "Can be one of the following: flat, percent. Defines how infantValue and childValue are interpreted"
+          },
+          {
+            "name": "insertedOn",
+            "type": "date time",
+            "description": ""
+          },
+          {
+            "name": "updatedOn",
+            "type": "date time",
+            "description": ""
+          }
+        ]
+      },
+      "notes": [
+        "Get account tax settings"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "listingTaxSettings",
+      "name": "Listing Tax Settings",
+      "group": "Tax Settings",
+      "method": "GET",
+      "path": "/v1/listingTaxSettings/{listingId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "listingId"
+      ],
+      "notes": [
+        "Get listing tax settings"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "getOwnerStatementsList",
+      "name": "Get Owner Statements list",
+      "group": "Owner Statement",
+      "method": "GET",
+      "path": "/v1/ownerStatements",
+      "access": "read",
+      "sideEffects": false,
+      "notes": [
+        "Get Owner Statements list"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "getOwnerStatementById",
+      "name": "Get Owner Statement by id",
+      "group": "Owner Statement",
+      "method": "GET",
+      "path": "/v1/ownerStatement/{ownerStatementId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "ownerStatementId"
+      ],
+      "notes": [
+        "Get Owner Statement data by id"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "getExpensesAndExtrasList",
+      "name": "Get Expenses&Extras list",
+      "group": "Expenses&Extras",
+      "method": "GET",
+      "path": "/v1/expenses",
+      "access": "read",
+      "sideEffects": false,
+      "query": [
+        {
+          "name": "limit",
+          "info": "100 | amount of records to retrieve, 500 is max"
+        },
+        {
+          "name": "offset",
+          "info": "0 | amount of records to skip"
+        },
+        {
+          "name": "format",
+          "info": "json | one of the following: json, csv"
+        }
+      ],
+      "notes": [
+        "Get expenses and extras list"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "getExpensesAndExtrasById",
+      "name": "Get Expenses&Extras by ID",
+      "group": "Expenses&Extras",
+      "method": "GET",
+      "path": "/v1/expenses/{expenseId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "expenseId"
+      ],
+      "notes": [
+        "Get expense and extra by id"
+      ],
+      "source": "doc",
+      "uncertain": [
+        "path param name guessed from example id"
+      ]
+    },
+    {
+      "id": "createExpensesAndExtras",
+      "name": "Create Expenses&Extras",
+      "group": "Expenses&Extras",
+      "method": "POST",
+      "path": "/v1/expenses",
+      "access": "write",
+      "sideEffects": true,
+      "exampleBodyKeys": [
+        "ownerStatementId",
+        "listingMapId",
+        "reservationId",
+        "expenseDate",
+        "concept",
+        "amount",
+        "isDeleted",
+        "ownerUserId",
+        "ownerStatementIds",
+        "categories",
+        "categoriesNames",
+        "attachments"
+      ],
+      "notes": [
+        "Create Expenses and Extras",
+        "To create an “extra”, submit the amount as a positive number.",
+        "To create an “expense”, submit the amount as a negative number."
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "deleteExpensesAndExtrasById",
+      "name": "Delete Expenses&Extras by ID",
+      "group": "Expenses&Extras",
+      "method": "DELETE",
+      "path": "/v1/expenses/{expenseId}",
+      "access": "write",
+      "sideEffects": true,
+      "destructive": true,
+      "pathParams": [
+        "expenseId"
+      ],
+      "notes": [
+        "Delete expenses and extras by id"
+      ],
+      "source": "doc",
+      "uncertain": [
+        "path param name guessed from example id"
+      ]
+    },
+    {
+      "id": "updateExpensesAndExtrasById",
+      "name": "Update Expenses&Extras by ID",
+      "group": "Expenses&Extras",
+      "method": "PUT",
+      "path": "/v1/expenses/{expenseId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "expenseId"
+      ],
+      "exampleBodyKeys": [
+        "ownerStatementId",
+        "listingMapId",
+        "reservationId",
+        "expenseDate",
+        "concept",
+        "amount",
+        "isDeleted",
+        "ownerUserId",
+        "ownerStatementIds",
+        "categories",
+        "categoriesNames",
+        "attachments"
+      ],
+      "notes": [
+        "Update expense and extra by id"
+      ],
+      "source": "doc",
+      "uncertain": [
+        "path param name guessed from example id"
+      ]
+    },
+    {
+      "id": "getReviewsList",
+      "name": "Get reviews list",
+      "group": "Review",
+      "method": "GET",
+      "path": "/v1/reviews",
+      "access": "read",
+      "sideEffects": false,
+      "query": [
+        {
+          "name": "listingMapIds",
+          "required": false,
+          "type": "int[]",
+          "description": "Array of listing IDs, sent as listingMapIds[]=40160&listingMapIds[]=40161. A plain listingMapIds=40160, listingMapId or listingId is not recognised, and the re…"
+        },
+        {
+          "name": "limit",
+          "required": false,
+          "type": "int",
+          "description": "Maximum number of items in the list. Defaults to 100, capped at 500."
+        },
+        {
+          "name": "offset",
+          "required": false,
+          "type": "int",
+          "description": "Number of items to skip from beginning of the list."
+        },
+        {
+          "name": "sortBy",
+          "required": false,
+          "type": "string",
+          "description": "One of: id, listingMapId, reservationId, autoReviewId, autoReviewTemplateId, scheduledDateTime, timeDelta, channelId, type, status, rating, submittedAt, guestN…"
+        },
+        {
+          "name": "sortOrder",
+          "required": false,
+          "type": "string",
+          "description": "Asc or desc. Defaults to desc."
+        },
+        {
+          "name": "reservationId",
+          "required": false,
+          "type": "int",
+          "description": "Hostaway reservation ID."
+        },
+        {
+          "name": "channelReservationIds",
+          "required": false,
+          "type": "int[]",
+          "description": "Array of reservation IDs as assigned by the channel."
+        },
+        {
+          "name": "channelIds",
+          "required": false,
+          "type": "int[]",
+          "description": "Array of channel IDs. Please check here for valid channel values: Channels. Channels that are not enabled on the account are ignored."
+        },
+        {
+          "name": "type",
+          "required": false,
+          "type": "string",
+          "description": "One of: guest-to-host, host-to-guest"
+        },
+        {
+          "name": "statuses",
+          "required": false,
+          "type": "array",
+          "description": "awaiting, pending, scheduled, submitted, published, expired"
+        },
+        {
+          "name": "guestName",
+          "required": false,
+          "type": "string",
+          "description": "Partial, case-insensitive match against the reservation guest name, first name or last name."
+        },
+        {
+          "name": "listingInternalNames",
+          "required": false,
+          "type": "string[]",
+          "description": "Array of listing internal names. Exact match."
+        },
+        {
+          "name": "listingExternalNames",
+          "required": false,
+          "type": "string[]",
+          "description": "Array of listing external (channel) names. Exact match."
+        },
+        {
+          "name": "tags",
+          "required": false,
+          "type": "int[]",
+          "description": "Array of listing tag IDs. Returns reviews of listings carrying any of the given tags."
+        },
+        {
+          "name": "ratingMin",
+          "required": false,
+          "type": "float",
+          "description": "Lower bound on rating (0-10)."
+        },
+        {
+          "name": "ratingMax",
+          "required": false,
+          "type": "float",
+          "description": "Upper bound on rating (0-10)."
+        },
+        {
+          "name": "submittedAtStart",
+          "required": false,
+          "type": "datetime",
+          "description": "Lower bound on submittedAt."
+        },
+        {
+          "name": "submittedAtEnd",
+          "required": false,
+          "type": "datetime",
+          "description": "Upper bound on submittedAt. Rolls to the end of the day when no time is given."
+        },
+        {
+          "name": "departureDateStart",
+          "required": false,
+          "type": "date",
+          "description": "Lower bound on the reservation departure date."
+        },
+        {
+          "name": "departureDateEnd",
+          "required": false,
+          "type": "date",
+          "description": "Upper bound on the reservation departure date."
+        },
+        {
+          "name": "stayDateStart",
+          "required": false,
+          "type": "date",
+          "description": "Keeps reviews whose reservation departs on or after this date."
+        },
+        {
+          "name": "stayDateEnd",
+          "required": false,
+          "type": "date",
+          "description": "Keeps reviews whose reservation arrives on or before this date."
+        },
+        {
+          "name": "hasHostReply",
+          "required": false,
+          "type": "bool",
+          "description": "true returns only reviews with a non-empty revieweeResponse, false only reviews without one."
+        },
+        {
+          "name": "preview",
+          "required": false,
+          "type": "bool",
+          "description": "When true, template variables in publicReview and privateFeedback are replaced with their actual values."
+        }
+      ],
+      "notes": [
+        "Get Reviews list"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "getReview",
+      "name": "Get review",
+      "group": "Review",
+      "method": "GET",
+      "path": "/v1/reviews/{reviewId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "reviewId"
+      ],
+      "query": [
+        {
+          "name": "preview",
+          "required": false,
+          "type": "bool",
+          "description": "When true, template variables in publicReview and privateFeedback are replaced with their actual values."
+        }
+      ],
+      "notes": [
+        "Get review object"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "respondToAReview",
+      "name": "Respond to a review",
+      "group": "Review",
+      "method": "POST",
+      "path": "/v1/reviews/{reviewId}/respond",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "reviewId"
+      ],
+      "body": [
+        {
+          "name": "revieweeResponse",
+          "required": true,
+          "type": "string",
+          "description": "The host response. HTML tags are removed."
+        }
+      ],
+      "exampleBodyKeys": [
+        "revieweeResponse"
+      ],
+      "notes": [
+        "Publish a host response to a guest review on the channel it came from.",
+        "The review must be a guest-to-host review with status published from Airbnb, Booking.com or Vrbo. A review can be responded to once: a second request for the same review fails.",
+        "NOTE: Review already responded to"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "getUsersList",
+      "name": "Get Users list",
+      "group": "User",
+      "method": "GET",
+      "path": "/v1/users",
+      "access": "read",
+      "sideEffects": false,
+      "notes": [
+        "Get Users list"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "getUserById",
+      "name": "Get User by ID",
+      "group": "User",
+      "method": "GET",
+      "path": "/v1/user/{userId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "userId"
+      ],
+      "query": [
+        {
+          "name": "includeResources",
+          "required": false,
+          "type": "int",
+          "description": "if includeResources flag is 1 then response object is supplied with supplementary resources, default is 0."
+        }
+      ],
+      "notes": [
+        "Get User by ID"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "getGroupsList",
+      "name": "Get Groups list",
+      "group": "Group",
+      "method": "GET",
+      "path": "/v1/userGroups",
+      "access": "read",
+      "sideEffects": false,
+      "notes": [
+        "Get list of groups"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "getGuestChargesList",
+      "name": "Get guest charges list",
+      "group": "Guest payment",
+      "method": "GET",
+      "path": "/v1/guestPayments/charges",
+      "access": "read",
+      "sideEffects": false,
+      "query": [
+        {
+          "name": "reservationId",
+          "required": false,
+          "type": "int",
+          "description": "A single reservation."
+        },
+        {
+          "name": "reservationIds",
+          "required": false,
+          "type": "int[]",
+          "description": "Restrict to charges raised against these reservations. See Filtering by reservation and listing."
+        },
+        {
+          "name": "listingMapId",
+          "required": false,
+          "type": "int",
+          "description": "A single listing."
+        },
+        {
+          "name": "listingMapIds",
+          "required": false,
+          "type": "int[]",
+          "description": "Restrict to charges raised against these listings. See Filtering by reservation and listing."
+        },
+        {
+          "name": "statuses",
+          "required": false,
+          "type": "string[]",
+          "description": "Send as statuses[]=paid; a single value without brackets is ignored. Restrict to these charge statuses: paid, failed, awaiting, waitingForConfirmation, pause, …"
+        },
+        {
+          "name": "types",
+          "required": false,
+          "type": "string[]",
+          "description": "Send as types[]=charge; a single value without brackets is ignored. Restrict to these charge types: charge, preAuth, refund."
+        },
+        {
+          "name": "reservationStatuses",
+          "required": false,
+          "type": "string[]",
+          "description": "Send as reservationStatuses[]=confirmed. Restrict to charges whose reservation is in one of these statuses: inquiry, inquiryPreapproved, inquiryDenied, inquiry…"
+        },
+        {
+          "name": "channelIds",
+          "required": false,
+          "type": "int[]",
+          "description": "Restrict to charges whose reservation came from these channels."
+        },
+        {
+          "name": "paymentMethods",
+          "required": false,
+          "type": "string[]",
+          "description": "Restrict to these payment methods: bank_check, bank_transfer, cash, credit_card, paypal, vcc, venmo, credit_card_online, payment_link, ota, other. Matches the …"
+        },
+        {
+          "name": "paymentProvider",
+          "required": false,
+          "type": "string",
+          "description": "Payment provider (stripe, braintree, authorizeNet, offline)."
+        },
+        {
+          "name": "cardProviders",
+          "required": false,
+          "type": "string[]",
+          "description": "Restrict by the payment method type of the card the charge was taken on, as reported by the payment provider; card is the default. That card must still be the …"
+        },
+        {
+          "name": "cardBrand",
+          "required": false,
+          "type": "string[]",
+          "description": "Restrict by the brand of the card the charge was taken on: american_express, carte_blanche, cartes_bancaires, diners_club, discover, eftpos, elo, girocard, jcb…"
+        },
+        {
+          "name": "startDate",
+          "required": false,
+          "type": "date",
+          "description": "Lower bound (inclusive) for the scheduled charge date. Time of day is ignored."
+        },
+        {
+          "name": "endDate",
+          "required": false,
+          "type": "date",
+          "description": "Upper bound (inclusive) for the scheduled charge date. Time of day is ignored. At most 60 days after startDate when both are sent."
+        },
+        {
+          "name": "chargeDateStart",
+          "required": false,
+          "type": "datetime",
+          "description": "Lower bound (inclusive) for the scheduled charge date, keeping time of day."
+        },
+        {
+          "name": "chargeDateEnd",
+          "required": false,
+          "type": "datetime",
+          "description": "Upper bound (inclusive) for the scheduled charge date, keeping time of day. At most 60 days after chargeDateStart when both are sent."
+        },
+        {
+          "name": "refundDateStart",
+          "required": false,
+          "type": "date",
+          "description": "Lower bound (inclusive) for the refund date. Also restricts the result to refunds."
+        },
+        {
+          "name": "refundDateEnd",
+          "required": false,
+          "type": "date",
+          "description": "Upper bound (inclusive) for the refund date. Also restricts the result to refunds. At most 60 days after refundDateStart when both are sent."
+        },
+        {
+          "name": "arrivalDateFrom",
+          "required": false,
+          "type": "date",
+          "description": "Lower bound (inclusive) for the reservation arrival date."
+        },
+        {
+          "name": "arrivalDateTo",
+          "required": false,
+          "type": "date",
+          "description": "Upper bound (inclusive) for the reservation arrival date. At most 60 days after arrivalDateFrom when both are sent."
+        },
+        {
+          "name": "departureDateFrom",
+          "required": false,
+          "type": "date",
+          "description": "Lower bound (inclusive) for the reservation departure date."
+        },
+        {
+          "name": "departureDateTo",
+          "required": false,
+          "type": "date",
+          "description": "Upper bound (inclusive) for the reservation departure date. At most 60 days after departureDateFrom when both are sent."
+        },
+        {
+          "name": "limit",
+          "required": false,
+          "type": "int",
+          "description": "Maximum number of items in the list. Defaults to 100 and is capped at 500."
+        },
+        {
+          "name": "sortBy",
+          "required": false,
+          "type": "string",
+          "description": "Column to order by. Overrides the default ordering described below."
+        },
+        {
+          "name": "sortOrder",
+          "required": false,
+          "type": "string",
+          "description": "asc or desc, applied to sortBy."
+        },
+        {
+          "name": "offset",
+          "required": false,
+          "type": "int",
+          "description": "Number of items to skip from beginning of the list."
+        }
+      ],
+      "notes": [
+        "Get charges list",
+        "All filters combine as AND, so every additional parameter can only narrow the result. count is the total number of matching charges, ignoring limit and offset.",
+        "Without sortBy, results are not ordered newest-first: upcoming charges come first in ascending order of scheduled date, and past charges follow them in descending order. Use sortBy=chargeDate&sortOrder=desc to page through history.",
+        "NOTE: listingMapId on a charge is the listing the charge was raised against, copied from the reservation when the charge was created. It is not updated when the reservation is later moved to another listing, so charges raised before a move…"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "getChargeObject",
+      "name": "Get charge object",
+      "group": "Guest payment",
+      "method": "GET",
+      "path": "/v1/guestPayments/charges/{guestChargeId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "guestChargeId"
+      ],
+      "notes": [
+        "Get charge object"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "createOfflineCharge",
+      "name": "Create offline charge",
+      "group": "Guest payment",
+      "method": "POST",
+      "path": "/v1/guestPayments/charges/{reservationId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "reservationId"
+      ],
+      "exampleBodyKeys": [
+        "title",
+        "description",
+        "amount",
+        "paymentMethod",
+        "status",
+        "scheduledDate"
+      ],
+      "notes": [
+        "Create offline charge",
+        "A charge object should be provided in the request body.",
+        "All fields but “description” are mandatory."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "updateOfflineCharge",
+      "name": "Update offline charge",
+      "group": "Guest payment",
+      "method": "PUT",
+      "path": "/v1/guestPayments/charges/{reservationId}/{chargeId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "reservationId",
+        "chargeId"
+      ],
+      "exampleBodyKeys": [
+        "title",
+        "description",
+        "amount",
+        "paymentMethod",
+        "status",
+        "scheduledDate"
+      ],
+      "notes": [
+        "Update offline charge",
+        "A charge object with the all fields should be provided in the request body.",
+        "Only charges in the status awaiting can be updated with this API request."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "refundOfflineCharge",
+      "name": "Refund offline charge",
+      "group": "Guest payment",
+      "method": "POST",
+      "path": "/v1/guestPayments/charges/{reservationId}/{chargeId}/refund",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "reservationId",
+        "chargeId"
+      ],
+      "exampleBodyKeys": [
+        "title",
+        "description",
+        "amount",
+        "reason",
+        "isIncludeInPriceBreakdown"
+      ],
+      "notes": [
+        "Register a refund against a charge that was paid offline",
+        "Registers a refund against a charge the guest already paid, the same way a refund is registered per charge from the dashboard. Use it to record money you returned to the guest yourself, so that the reservation’s paid and refunded totals st…",
+        "This endpoint covers charges that were paid offline — the ones you create with Create offline charge. Charges paid with credit_card_online or payment_link are not supported here, because refunding those means returning money through the pa…"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "getAutoPaymentRules",
+      "name": "Get auto-payment rules",
+      "group": "Guest payment",
+      "method": "GET",
+      "path": "/v1/guestPayments/autoPayment",
+      "access": "read",
+      "sideEffects": false,
+      "notes": [
+        "Get auto payment rules"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveACouponsList",
+      "name": "Retrieve a coupons list",
+      "group": "Coupons",
+      "method": "GET",
+      "path": "/v1/coupons",
+      "access": "read",
+      "sideEffects": false,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "createReservationCouponObject",
+      "name": "Create reservation coupon object",
+      "group": "Coupons",
+      "method": "POST",
+      "path": "/v1/reservationCoupons",
+      "access": "write",
+      "sideEffects": true,
+      "body": [
+        {
+          "name": "couponName",
+          "required": true,
+          "type": "string",
+          "description": "Coupon name"
+        },
+        {
+          "name": "listingMapId",
+          "required": true,
+          "type": "int",
+          "description": "Listing ID"
+        },
+        {
+          "name": "startingDate",
+          "required": true,
+          "type": "string",
+          "description": "Arrival date"
+        },
+        {
+          "name": "endingDate",
+          "required": false,
+          "type": "float",
+          "description": "Departure date"
+        }
+      ],
+      "exampleBodyKeys": [
+        "couponName",
+        "listingMapId",
+        "startingDate",
+        "endingDate"
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveAReservationCouponsList",
+      "name": "Retrieve a reservation coupons list",
+      "group": "Coupons",
+      "method": "GET",
+      "path": "/v1/reservationCoupons",
+      "access": "read",
+      "sideEffects": false,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "getReservationWebhooksList",
+      "name": "Get reservation webhooks list",
+      "group": "Webhooks",
+      "method": "GET",
+      "path": "/v1/webhooks/reservations",
+      "access": "read",
+      "sideEffects": false,
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "int",
+          "description": "Maximum number of items in the list."
+        },
+        {
+          "name": "offset",
+          "required": false,
+          "type": "int",
+          "description": "Number of items to skip from beginning of the list."
+        }
+      ],
+      "notes": [
+        "Get reservation webhooks list",
+        "WARNING: Reservation webhooks will be deprecated soon. Please consider using Unified webhooks instead."
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveAReservationWebhook",
+      "name": "Retrieve a reservation webhook",
+      "group": "Webhooks",
+      "method": "GET",
+      "path": "/v1/webhooks/reservations/{webhookId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "webhookId"
+      ],
+      "notes": [
+        "WARNING: Reservation webhooks will be deprecated soon. Please consider using Unified webhooks instead."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "createAReservationWebhook",
+      "name": "Create a reservation webhook",
+      "group": "Webhooks",
+      "method": "POST",
+      "path": "/v1/webhooks/reservations",
+      "access": "write",
+      "sideEffects": true,
+      "exampleBodyKeys": [
+        "listingMapId",
+        "channelId",
+        "isEnabled",
+        "url",
+        "login",
+        "password"
+      ],
+      "notes": [
+        "WARNING: Reservation webhooks will be deprecated soon. Please consider using Unified webhooks instead.",
+        "A reservation webhook object should be provided in the request body."
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "updateAReservationWebhook",
+      "name": "Update a reservation webhook",
+      "group": "Webhooks",
+      "method": "PUT",
+      "path": "/v1/webhooks/reservations/{webhookId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "webhookId"
+      ],
+      "exampleBodyKeys": [
+        "listingMapId",
+        "channelId",
+        "isEnabled",
+        "url",
+        "login",
+        "password"
+      ],
+      "notes": [
+        "WARNING: Reservation webhooks will be deprecated soon. Please consider using Unified webhooks instead.",
+        "A reservation webhook object should be provided in the request body."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "deleteAReservationWebhook",
+      "name": "Delete a reservation webhook",
+      "group": "Webhooks",
+      "method": "DELETE",
+      "path": "/v1/webhooks/reservations/{webhookId}",
+      "access": "write",
+      "sideEffects": true,
+      "destructive": true,
+      "pathParams": [
+        "webhookId"
+      ],
+      "notes": [
+        "WARNING: Reservation webhooks will be deprecated soon. Please consider using Unified webhooks instead."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "getConversationMessageWebhooksList",
+      "name": "Get conversation message webhooks list",
+      "group": "Webhooks",
+      "method": "GET",
+      "path": "/v1/webhooks/conversationMessages",
+      "access": "read",
+      "sideEffects": false,
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "int",
+          "description": "Maximum number of items in the list."
+        },
+        {
+          "name": "offset",
+          "required": false,
+          "type": "int",
+          "description": "Number of items to skip from beginning of the list."
+        }
+      ],
+      "notes": [
+        "Get conversation message webhooks list",
+        "WARNING: Conversation Message webhooks will be deprecated soon. Please consider using Unified webhooks instead."
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveAConversationMessageWebhook",
+      "name": "Retrieve a conversation message webhook",
+      "group": "Webhooks",
+      "method": "GET",
+      "path": "/v1/webhooks/conversationMessages/{webhookId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "webhookId"
+      ],
+      "notes": [
+        "WARNING: Conversation Message webhooks will be deprecated soon. Please consider using Unified webhooks instead."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "createAConversationMessageWebhook",
+      "name": "Create a conversation message webhook",
+      "group": "Webhooks",
+      "method": "POST",
+      "path": "/v1/webhooks/conversationMessages",
+      "access": "write",
+      "sideEffects": true,
+      "exampleBodyKeys": [
+        "listingMapId",
+        "channelId",
+        "isEnabled",
+        "url",
+        "login",
+        "password"
+      ],
+      "notes": [
+        "WARNING: Conversation Message webhooks will be deprecated soon. Please consider using Unified webhooks instead.",
+        "A conversation message webhook object should be provided in the request body."
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "updateAConversationMessageWebhook",
+      "name": "Update a conversation message webhook",
+      "group": "Webhooks",
+      "method": "PUT",
+      "path": "/v1/webhooks/conversationMessages/{webhookId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "webhookId"
+      ],
+      "exampleBodyKeys": [
+        "listingMapId",
+        "channelId",
+        "isEnabled",
+        "url",
+        "login",
+        "password"
+      ],
+      "notes": [
+        "WARNING: Conversation Message webhooks will be deprecated soon. Please consider using Unified webhooks instead.",
+        "A conversation message webhook object should be provided in the request body."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "deleteAConversationMessageWebhook",
+      "name": "Delete a conversation message webhook",
+      "group": "Webhooks",
+      "method": "DELETE",
+      "path": "/v1/webhooks/conversationMessages/{webhookId}",
+      "access": "write",
+      "sideEffects": true,
+      "destructive": true,
+      "pathParams": [
+        "webhookId"
+      ],
+      "notes": [
+        "WARNING: Conversation Message webhooks will be deprecated soon. Please consider using Unified webhooks instead."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "getAListOfUnifiedWebhooks",
+      "name": "Get a list of unified webhooks",
+      "group": "Webhooks",
+      "method": "GET",
+      "path": "/v1/webhooks/unifiedWebhooks",
+      "access": "read",
+      "sideEffects": false,
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "createAUnifiedWebhook",
+      "name": "Create a unified webhook",
+      "group": "Webhooks",
+      "method": "POST",
+      "path": "/v1/webhooks/unifiedWebhooks",
+      "access": "write",
+      "sideEffects": true,
+      "exampleBodyKeys": [
+        "isEnabled",
+        "url",
+        "login",
+        "password",
+        "alertingEmailAddress"
+      ],
+      "notes": [
+        "A unified webhook object should be provided in the request body."
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "readUnifiedWebhook",
+      "name": "Read unified webhook",
+      "group": "Webhooks",
+      "method": "GET",
+      "path": "/v1/webhooks/unifiedWebhooks/{webhookId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "webhookId"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "updateAUnifiedWebhook",
+      "name": "Update a unified webhook",
+      "group": "Webhooks",
+      "method": "PUT",
+      "path": "/v1/webhooks/unifiedWebhooks/{unifiedWebhookId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "unifiedWebhookId"
+      ],
+      "exampleBodyKeys": [
+        "isEnabled",
+        "url",
+        "login",
+        "password",
+        "alertingEmailAddress"
+      ],
+      "notes": [
+        "A unified webhook object should be provided in the request body."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "deleteUnifiedWebhook",
+      "name": "Delete unified webhook",
+      "group": "Webhooks",
+      "method": "DELETE",
+      "path": "/v1/webhooks/unifiedWebhooks/{webhookId}",
+      "access": "write",
+      "sideEffects": true,
+      "destructive": true,
+      "pathParams": [
+        "webhookId"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "retrieveSeasonalRules",
+      "name": "Retrieve seasonal rules",
+      "group": "Seasonal rules",
+      "method": "GET",
+      "path": "/v1/seasonalRules",
+      "access": "read",
+      "sideEffects": false,
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "int",
+          "description": "Maximum number of items in the list."
+        },
+        {
+          "name": "offset",
+          "required": false,
+          "type": "int",
+          "description": "Number of items to skip from beginning of the list."
+        },
+        {
+          "name": "channelId",
+          "required": false,
+          "type": "int",
+          "description": "Please check here for valid channel values: Channels"
+        }
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveSeasonalRulesIntervals",
+      "name": "Retrieve seasonal rules intervals",
+      "group": "Seasonal rules",
+      "method": "GET",
+      "path": "/v1/seasonalRules/intervals",
+      "access": "read",
+      "sideEffects": false,
+      "query": [
+        {
+          "name": "listingMapId",
+          "required": true,
+          "type": "int",
+          "description": "Listing ID"
+        },
+        {
+          "name": "startDate",
+          "required": true,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "endDate",
+          "required": true,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "channelId",
+          "required": false,
+          "type": "int",
+          "description": "Please check here for valid channel values: Channels"
+        }
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveTasks",
+      "name": "Retrieve tasks",
+      "group": "Tasks",
+      "method": "GET",
+      "path": "/v1/tasks",
+      "access": "read",
+      "sideEffects": false,
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "int",
+          "description": "Maximum number of items in the list."
+        },
+        {
+          "name": "offset",
+          "required": false,
+          "type": "int",
+          "description": "Number of items to skip from beginning of the list."
+        },
+        {
+          "name": "channelId",
+          "required": false,
+          "type": "int",
+          "description": "Please check here for valid channel values: Channels"
+        },
+        {
+          "name": "canStartFromEvent",
+          "required": false,
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "shouldEndByEvent",
+          "required": false,
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "reservationId",
+          "required": false,
+          "type": "int",
+          "description": ""
+        },
+        {
+          "name": "match",
+          "required": false,
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "canStartFromStart",
+          "required": false,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "canStartFromEnd",
+          "required": false,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "shouldEndByStart",
+          "required": false,
+          "type": "date",
+          "description": ""
+        },
+        {
+          "name": "shouldEndByEnd",
+          "required": false,
+          "type": "date",
+          "description": ""
+        }
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "retrieveTask",
+      "name": "Retrieve task",
+      "group": "Tasks",
+      "method": "GET",
+      "path": "/v1/tasks/{taskId}",
+      "access": "read",
+      "sideEffects": false,
+      "pathParams": [
+        "taskId"
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "createTask",
+      "name": "Create task",
+      "group": "Tasks",
+      "method": "POST",
+      "path": "/v1/tasks",
+      "access": "write",
+      "sideEffects": true,
+      "exampleBodyKeys": [
+        "title",
+        "categoriesMap"
+      ],
+      "notes": [
+        "Create task",
+        "A task object should be provided in the request body."
+      ],
+      "source": "doc",
+      "pathParams": []
+    },
+    {
+      "id": "updateTask",
+      "name": "Update task",
+      "group": "Tasks",
+      "method": "PUT",
+      "path": "/v1/tasks/{taskId}",
+      "access": "write",
+      "sideEffects": true,
+      "pathParams": [
+        "taskId"
+      ],
+      "exampleBodyKeys": [
+        "title",
+        "categoriesMap"
+      ],
+      "notes": [
+        "Update task",
+        "A task object should be provided in the request body."
+      ],
+      "source": "doc"
+    },
+    {
+      "id": "deleteTask",
+      "name": "Delete task",
+      "group": "Tasks",
+      "method": "DELETE",
+      "path": "/v1/tasks/{taskId}",
+      "access": "write",
+      "sideEffects": true,
+      "destructive": true,
+      "pathParams": [
+        "taskId"
+      ],
+      "source": "doc"
+    }
+  ]
+}
