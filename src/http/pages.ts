@@ -40,16 +40,19 @@ const STYLE = `
   code { font-size:13px; word-break:break-all; background:var(--bg); padding:2px 6px; border-radius:4px; }
 `;
 
+/** Vercel Web Analytics (cookieless page views). Only on public pages, never the sign-in page. */
+export const ANALYTICS_STUB = "window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};";
+
 const LOGO = `<img class="logo" src="/favicon.svg" alt="" width="48" height="48">`;
 
 const FOOTER = `<footer>Independent open-source project, not affiliated with or endorsed by Hostaway.
   <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/glweems/hostaway-mcp">Source</a></footer>`;
 
-function layout(title: string, body: string, cls = "", extra: { head?: string; script?: string } = {}): string {
+function layout(title: string, body: string, cls = "", extra: { head?: string; script?: string; analytics?: boolean } = {}): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FD6301"><style>${STYLE}</style>${extra.head ?? ""}<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script><script defer src="/_vercel/insights/script.js"></script></head><body><main${cls ? ` class="${cls}"` : ""}>${LOGO}${body}${FOOTER}</main>${extra.script ? `<script>${extra.script}</script>` : ""}</body></html>`;
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FD6301"><style>${STYLE}</style>${extra.head ?? ""}${extra.analytics ? `<script>${ANALYTICS_STUB}</script><script defer src="/_vercel/insights/script.js"></script>` : ""}</head><body><main${cls ? ` class="${cls}"` : ""}>${LOGO}${body}${FOOTER}</main>${extra.script ? `<script>${extra.script}</script>` : ""}</body></html>`;
 }
 
 export interface LoginPageOptions {
@@ -145,7 +148,7 @@ export function landingPage(mcpUrl: string, origin: string): string {
     ${copyRow("npx", "npx -y hostaway-mcp-server")}
     <p class="hint">When you connect, you'll enter your account ID and API key (Hostaway dashboard, Settings, Hostaway API). Your key is encrypted and only used to call Hostaway for you. Read the <a href="/privacy">privacy policy</a>.</p>`,
     "doc",
-    { head, script: COPY_SCRIPT }
+    { head, script: COPY_SCRIPT, analytics: true }
   );
 }
 
@@ -162,6 +165,7 @@ export function privacyPage(): string {
       <li><b>Your Hostaway account ID and API key</b>, entered on the sign-in page, and your choice of read-only or read/write access.</li>
       <li><b>Hostaway data your assistant asks for</b>, such as listings, reservations, guest names and contact details, messages, calendars, reviews and financial reports. It passes through this server to your assistant when a tool is used.</li>
       <li><b>Technical request data</b> (IP address, time, URL path, status code), recorded by our hosting provider, Vercel, in short-lived logs.</li>
+      <li><b>Anonymous page views</b> of this website's public pages (not the sign-in page), counted with Vercel Web Analytics, which uses no cookies and doesn't identify you.</li>
     </ul>
     <h2>What we store</h2>
     <p>Nothing in a database. Your account ID, API key and access choice are encrypted (AES-256-GCM) inside the access tokens that your AI assistant keeps. Only this server can decrypt them, and only to call Hostaway for you. Hostaway data is not stored, cached or logged by this server after a request finishes.</p>
@@ -175,7 +179,8 @@ export function privacyPage(): string {
     </ul>
     <h2>Contact</h2>
     <p>Questions or requests: open an issue at <a href="https://github.com/glweems/hostaway-mcp/issues">github.com/glweems/hostaway-mcp</a>.</p>`,
-    "doc"
+    "doc",
+    { analytics: true }
   );
 }
 
@@ -193,6 +198,7 @@ export function termsPage(): string {
       <li>To the extent permitted by law, the authors are not liable for any damages arising from its use.</li>
     </ul>
     <p>See also the <a href="/privacy">privacy policy</a>.</p>`,
-    "doc"
+    "doc",
+    { analytics: true }
   );
 }

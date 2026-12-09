@@ -207,14 +207,33 @@ function safeHost(uri: string): string {
   }
 }
 
-export function sendHtml(res: Response, status: number, html: string, scriptHash?: string): void {
+export interface PageCsp {
+  /** sha256-... hashes of inline scripts. */
+  scriptHashes?: string[];
+  /** Allow the Vercel Web Analytics script and its beacon (same origin). */
+  analytics?: boolean;
+}
+
+function csp({ scriptHashes = [], analytics = false }: PageCsp = {}): string {
+  const scripts = [...(analytics ? ["'self'"] : []), ...scriptHashes.map((h) => `'${h}'`)];
+  return [
+    "default-src 'none'",
+    "img-src 'self'",
+    "style-src 'unsafe-inline'",
+    ...(scripts.length ? [`script-src ${scripts.join(" ")}`] : []),
+    ...(analytics ? ["connect-src 'self'"] : []),
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
+
+export function sendHtml(res: Response, status: number, html: string, page?: PageCsp): void {
   res
     .status(status)
     .set({
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "no-store",
       "X-Frame-Options": "DENY",
-      "Content-Security-Policy": `default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; ${scriptHash ? `script-src '${scriptHash}'; ` : ""}frame-ancestors 'none'`,
+      "Content-Security-Policy": csp(page),
       "Referrer-Policy": "no-referrer",
     })
     .send(html);

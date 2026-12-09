@@ -23,10 +23,12 @@ import { fileURLToPath } from "node:url";
 import { VERSION, WEBSITE_URL, serverIcons } from "../version.js";
 import { Sealer } from "./seal.js";
 import { HostawayOAuthProvider, SCOPE_READ, SCOPE_WRITE, sendHtml, type Grant } from "./provider.js";
-import { COPY_SCRIPT, errorPage, landingPage, loginPage, privacyPage, termsPage } from "./pages.js";
+import { ANALYTICS_STUB, COPY_SCRIPT, errorPage, landingPage, loginPage, privacyPage, termsPage } from "./pages.js";
 import { createHash } from "node:crypto";
 
-const COPY_SCRIPT_HASH = `sha256-${createHash("sha256").update(COPY_SCRIPT).digest("base64")}`;
+const hash = (js: string) => `sha256-${createHash("sha256").update(js).digest("base64")}`;
+const PUBLIC_PAGE = { analytics: true, scriptHashes: [hash(ANALYTICS_STUB)] };
+const LANDING_PAGE = { analytics: true, scriptHashes: [hash(ANALYTICS_STUB), hash(COPY_SCRIPT)] };
 
 export interface AppOptions {
   /** Encryption secret. Defaults to HOSTAWAY_MCP_SECRET. */
@@ -91,10 +93,10 @@ export function createApp(options: AppOptions = {}): express.Express {
 
   app.get("/", (req, res) => {
     const origin = originOf(req);
-    sendHtml(res, 200, landingPage(new URL(MCP_PATH, origin).href, origin), COPY_SCRIPT_HASH);
+    sendHtml(res, 200, landingPage(new URL(MCP_PATH, origin).href, origin), LANDING_PAGE);
   });
-  app.get("/privacy", (_req, res) => sendHtml(res, 200, privacyPage()));
-  app.get("/terms", (_req, res) => sendHtml(res, 200, termsPage()));
+  app.get("/privacy", (_req, res) => sendHtml(res, 200, privacyPage(), PUBLIC_PAGE));
+  app.get("/terms", (_req, res) => sendHtml(res, 200, termsPage(), PUBLIC_PAGE));
   app.get("/healthz", (_req, res) => {
     res.json({ ok: true, version: VERSION });
   });

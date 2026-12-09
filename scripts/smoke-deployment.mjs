@@ -51,7 +51,8 @@ await check("GET / landing page", async () => {
   const { res, text } = await get("/");
   expect(res.status === 200, `status ${res.status}`);
   expect(text.includes("/mcp") && text.includes("not affiliated"), "missing connector URL or notice");
-  expect((res.headers.get("content-security-policy") ?? "").includes("script-src 'sha256-"), "CSP has no script hash");
+  const csp = res.headers.get("content-security-policy") ?? "";
+  expect(csp.includes("script-src 'self' 'sha256-"), `CSP doesn't allow the page's scripts: ${csp}`);
 });
 
 for (const path of ["/privacy", "/terms", "/favicon.svg", "/icon-512.png"]) {
