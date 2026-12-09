@@ -219,6 +219,7 @@ function csp({ scriptHashes = [], analytics = false }: PageCsp = {}): string {
   return [
     "default-src 'none'",
     "img-src 'self'",
+    "font-src 'self'",
     "style-src 'unsafe-inline'",
     ...(scripts.length ? [`script-src ${scripts.join(" ")}`] : []),
     ...(analytics ? ["connect-src 'self'"] : []),
