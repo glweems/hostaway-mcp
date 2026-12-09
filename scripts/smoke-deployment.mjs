@@ -4,6 +4,24 @@
 //   node scripts/smoke-deployment.mjs                     # in Vercel CI (VERCEL_DEPLOYMENT_URLS)
 //   node scripts/smoke-deployment.mjs https://hostaway-mcp.app
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+// Vercel CI routes traffic through a proxy with its own CA (SSL_CERT_FILE). Node's
+// fetch reads neither by default, so re-run once with them turned on.
+const env = process.env;
+if (!env.SMOKE_CHILD && (env.SSL_CERT_FILE || env.HTTPS_PROXY || env.https_proxy)) {
+  const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2)], {
+    stdio: "inherit",
+    env: {
+      ...env,
+      SMOKE_CHILD: "1",
+      NODE_USE_ENV_PROXY: "1",
+      ...(env.SSL_CERT_FILE && !env.NODE_EXTRA_CA_CERTS ? { NODE_EXTRA_CA_CERTS: env.SSL_CERT_FILE } : {}),
+    },
+  });
+  process.exit(child.status ?? 1);
+}
 
 const PKG = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
@@ -24,7 +42,8 @@ async function check(name, fn) {
     console.log(`ok   ${name}`);
   } catch (err) {
     failed++;
-    console.log(`FAIL ${name}: ${err instanceof Error ? err.message : err}`);
+    const cause = err instanceof Error && err.cause ? ` (${err.cause.code ?? ""} ${err.cause.message ?? err.cause})` : "";
+    console.log(`FAIL ${name}: ${err instanceof Error ? err.message : err}${cause}`);
   }
 }
 
@@ -37,7 +56,7 @@ async function get(path, init) {
   return { res, text: await res.text() };
 }
 
-console.log(`Smoke testing ${base} (expect version ${PKG.version})`);
+console.log(`Smoke testing ${base} (expect version ${PKG.version}, node ${process.version})`);
 
 await check("GET /healthz reports this version", async () => {
   const { res, text } = await get("/healthz");

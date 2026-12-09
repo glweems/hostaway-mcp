@@ -34,7 +34,15 @@
       ],
       "passThroughEnv": [
         "VERCEL_DEPLOYMENT_URLS",
-        "VERCEL_DEPLOYMENT_TARGETS"
+        "VERCEL_DEPLOYMENT_TARGETS",
+        "SSL_CERT_FILE",
+        "NODE_EXTRA_CA_CERTS",
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "NO_PROXY",
+        "https_proxy",
+        "http_proxy",
+        "no_proxy"
       ],
       "cache": false
     },
