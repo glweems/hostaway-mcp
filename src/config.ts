@@ -23,11 +23,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): HostawayConfig
     );
   }
 
+  return { accountId, apiKey, accessToken, ...loadServerSettings(env) };
+}
+
+/** Settings that don't depend on whose credentials are used (shared by stdio and hosted modes). */
+export function loadServerSettings(env: NodeJS.ProcessEnv = process.env): Pick<HostawayConfig, "baseUrl" | "readOnly" | "maxRetries"> {
   const maxRetries = Number.parseInt(env.HOSTAWAY_MAX_RETRIES ?? "5", 10);
   return {
-    accountId,
-    apiKey,
-    accessToken,
     baseUrl: (env.HOSTAWAY_BASE_URL?.trim() || "https://api.hostaway.com/v1").replace(/\/+$/, ""),
     readOnly: bool(env.HOSTAWAY_READ_ONLY),
     maxRetries: Number.isFinite(maxRetries) && maxRetries >= 0 ? maxRetries : 5,

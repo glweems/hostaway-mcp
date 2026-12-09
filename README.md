@@ -2,7 +2,10 @@
 
 An [MCP](https://modelcontextprotocol.io) server for the [Hostaway Public API](https://api.hostaway.com/documentation). Connect Claude (or any MCP client) to your own Hostaway account with your own credentials.
 
-> Status: v0.1 scaffold. The API client (auth, rate limiting, pagination) is done; resource tools are being added. Until then, `hostaway_raw_request` can call any GET endpoint.
+Two ways to run it:
+
+- **Hosted (remote) server** on Vercel: users add one URL as a custom connector in Claude or ChatGPT, then sign in with their Hostaway account ID and API key and pick read-only or read/write. See [Hosted server](#hosted-server-claude--chatgpt-connector).
+- **Local (stdio)** for Claude Desktop / Claude Code with credentials in env vars. Steps 1 to 3 below.
 
 ## 1. Get your Hostaway credentials
 
@@ -80,7 +83,50 @@ Every write tool says so in its description and asks the model to confirm with y
 
 Not exposed on purpose: adding a raw credit card number (`POST /paymentCards/{reservationId}`); use a provider token with `hostaway_add_reservation_payment_method_id` instead. Token endpoints are handled by the client itself.
 
-## Configuration
+## Hosted server (Claude & ChatGPT connector)
+
+The hosted server speaks MCP over Streamable HTTP at `/mcp` and runs its own OAuth 2.1 sign-in (dynamic client registration + PKCE), which is what Claude and ChatGPT custom connectors expect. Hostaway has no OAuth for third-party apps, so the sign-in page asks for the user's **account ID** and **API key**, checks them against Hostaway, and lets the user choose **read-only** (write tools are not even listed) or **read and write**.
+
+### Deploy to Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fglweems%2Fhostaway-mcp&env=HOSTAWAY_MCP_SECRET&envDescription=Random%20secret%20(32%2B%20chars)%20used%20to%20encrypt%20users%27%20Hostaway%20credentials.%20Generate%20with%3A%20openssl%20rand%20-base64%2032)
+
+Or by hand:
+
+1. In Vercel, **Add New → Project** and import this GitHub repo. Leave the framework preset as is; `vercel.json` sets the build.
+2. Add an environment variable `HOSTAWAY_MCP_SECRET` (Production) set to a random string: `openssl rand -base64 32`.
+3. Deploy. Every push to `master` redeploys.
+4. Open the deployment's URL: the landing page shows the connector URL, `https://<your-domain>/mcp`.
+
+Preview deployments are behind Vercel Authentication by default, so connect clients to the production URL.
+
+### Connect a client
+
+- **Claude** (claude.ai, Desktop, mobile): Settings → Connectors → Add custom connector → paste `https://<your-domain>/mcp` → Connect.
+- **ChatGPT**: Settings → Apps & Connectors → Advanced → enable Developer mode, then Create → paste the URL → Authentication: OAuth.
+- **Claude Code**: `claude mcp add --transport http hostaway https://<your-domain>/mcp`, then `/mcp` to sign in.
+
+### How credentials are kept
+
+The server has no database. A user's account ID, API key, access choice and a Hostaway access token are encrypted with AES-256-GCM (key derived from `HOSTAWAY_MCP_SECRET`) into the OAuth tokens the client holds. Only this server can read them. Access tokens last 24 hours and are refreshed automatically; refresh tokens last 180 days.
+
+Trade-offs of being stateless:
+
+- One user can't be signed out server-side. They remove the connector, or rotate their Hostaway API key to kill every token made with it.
+- Rotating `HOSTAWAY_MCP_SECRET` signs everyone out. To rotate without that, move the old value to `HOSTAWAY_MCP_SECRET_PREVIOUS` for 180 days.
+
+### Hosted server settings
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `HOSTAWAY_MCP_SECRET` | yes | 32+ random characters; encrypts all tokens |
+| `HOSTAWAY_MCP_SECRET_PREVIOUS` | no | Old secret still accepted during rotation |
+| `PUBLIC_URL` | no | Public base URL (OAuth issuer). Defaults to the Vercel production domain, else the request's host |
+| `HOSTAWAY_READ_ONLY` | no | `true` forces every user to read-only |
+
+Run it locally with `npm run dev:http` (port 3000, `PORT` to change) and point a client at `http://localhost:3000/mcp`.
+
+## Configuration (stdio)
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
@@ -105,7 +151,8 @@ Tip: start with `HOSTAWAY_READ_ONLY=true` until you trust the setup.
 ```bash
 npm run dev        # run from source with tsx
 npm run build      # compile to dist/
-npm test           # unit tests (mocked fetch) + stdio smoke test
+npm run dev:http   # hosted HTTP + OAuth server from source
+npm test           # unit tests (mocked fetch), OAuth/HTTP end-to-end, stdio smoke test
 ```
 
 Tools live in `src/tools/<resource>.ts`, each exporting `registerXTools(server, client, { readOnly })`, and are wired up in `src/tools/index.ts`. Use `client.get/post/put/delete` or `client.paginate`, and wrap handlers with `wrap()` from `src/tools/helpers.ts`.

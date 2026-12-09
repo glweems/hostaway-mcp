@@ -5,7 +5,9 @@ import { loadConfig } from "./config.js";
 import { HostawayClient } from "./client.js";
 import { registerAllTools } from "./tools/index.js";
 
-export const VERSION = "0.1.0";
+import { VERSION } from "./version.js";
+
+export { VERSION };
 
 async function main(): Promise<void> {
   const config = loadConfig();

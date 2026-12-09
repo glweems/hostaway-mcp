@@ -114,6 +114,15 @@ export class HostawayClient {
     return this.tokenPromise;
   }
 
+  /**
+   * Exchange the account ID and API key for a fresh access token. Throws if Hostaway
+   * rejects the credentials. Used by the hosted server to check credentials at sign-in.
+   */
+  async authenticate(): Promise<string> {
+    this.token = undefined;
+    return this.refreshToken();
+  }
+
   private async getToken(): Promise<string> {
     return this.token ?? (await this.refreshToken());
   }
