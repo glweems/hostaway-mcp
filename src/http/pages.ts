@@ -46,10 +46,12 @@ const FOOTER = `<footer>Independent open-source project, not affiliated with or 
   <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/glweems/hostaway-mcp">Source</a></footer>`;
 
 function layout(title: string, body: string, cls = "", extra: { head?: string; script?: string } = {}): string {
+  // Vercel Speed Insights script injection
+  const speedInsightsScript = `<script>window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments);};</script><script defer src="/_vercel/speed-insights/script.js"></script>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FD6301"><style>${STYLE}</style>${extra.head ?? ""}</head><body><main${cls ? ` class="${cls}"` : ""}>${LOGO}${body}${FOOTER}</main>${extra.script ? `<script>${extra.script}</script>` : ""}</body></html>`;
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FD6301"><style>${STYLE}</style>${extra.head ?? ""}${speedInsightsScript}</head><body><main${cls ? ` class="${cls}"` : ""}>${LOGO}${body}${FOOTER}</main>${extra.script ? `<script>${extra.script}</script>` : ""}</body></html>`;
 }
 
 export interface LoginPageOptions {
