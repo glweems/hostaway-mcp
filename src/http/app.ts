@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { VERSION, WEBSITE_URL, serverIcons } from "../version.js";
 import { Sealer } from "./seal.js";
 import { HostawayOAuthProvider, SCOPE_READ, SCOPE_WRITE, sendHtml, type Grant } from "./provider.js";
-import { errorPage, landingPage, loginPage } from "./pages.js";
+import { errorPage, landingPage, loginPage, privacyPage, termsPage } from "./pages.js";
 
 export interface AppOptions {
   /** Encryption secret. Defaults to HOSTAWAY_MCP_SECRET. */
@@ -87,6 +87,8 @@ export function createApp(options: AppOptions = {}): express.Express {
   app.use(express.static(fileURLToPath(new URL("../../public", import.meta.url)), { index: false, maxAge: "1d" }));
 
   app.get("/", (req, res) => sendHtml(res, 200, landingPage(new URL(MCP_PATH, originOf(req)).href)));
+  app.get("/privacy", (_req, res) => sendHtml(res, 200, privacyPage()));
+  app.get("/terms", (_req, res) => sendHtml(res, 200, termsPage()));
   app.get("/healthz", (_req, res) => {
     res.json({ ok: true, version: VERSION });
   });
@@ -137,7 +139,7 @@ export function createApp(options: AppOptions = {}): express.Express {
       token = await client.authenticate();
     } catch (err) {
       const rejected = err instanceof HostawayApiError && err.status >= 400 && err.status < 500;
-      console.error(`sign-in failed for account ${accountId}: ${err instanceof Error ? err.message : err}`);
+      console.error(`sign-in failed: ${err instanceof Error ? err.message : err}`);
       return retry(
         rejected ? 401 : 502,
         rejected

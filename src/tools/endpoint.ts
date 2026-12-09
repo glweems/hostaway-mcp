@@ -142,9 +142,12 @@ export function registerEndpoints(
         annotations: {
           title: def.title,
           readOnlyHint: !isWrite(def),
-          destructiveHint: isWrite(def) ? Boolean(def.destructive) : false,
+          // Directory rules (Claude, ChatGPT): any tool that changes data is marked destructive,
+          // so clients always ask before running it.
+          destructiveHint: isWrite(def),
           idempotentHint: def.method === "GET" || def.method === "PUT",
-          openWorldHint: true,
+          // Tools act on the user's own Hostaway account, except ones that reach guests or channels.
+          openWorldHint: Boolean(def.external),
         },
       },
       wrap(async (args: Record<string, unknown>) => {

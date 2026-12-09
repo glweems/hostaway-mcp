@@ -25,16 +25,26 @@ const STYLE = `
          font:inherit; font-weight:600; cursor:pointer; }
   .err { color:var(--err); margin-top:12px; }
   .hint { font-size:13px; margin-top:16px; }
+  main.doc { max-width:680px; }
+  main.doc h2 { font-size:16px; margin:22px 0 6px; }
+  main.doc p, main.doc li { color:var(--fg); }
+  main.doc ul { padding-left:20px; margin:0 0 16px; }
+  a { color:var(--accent); }
+  footer { margin-top:20px; font-size:12px; color:var(--muted); }
+  footer a { color:inherit; }
   code { font-size:13px; word-break:break-all; background:var(--bg); padding:2px 6px; border-radius:4px; }
 `;
 
 const LOGO = `<img class="logo" src="/favicon.svg" alt="" width="48" height="48">`;
 
-function layout(title: string, body: string): string {
+const FOOTER = `<footer>Independent open-source project, not affiliated with or endorsed by Hostaway.
+  <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/glweems/hostaway-mcp">Source</a></footer>`;
+
+function layout(title: string, body: string, cls = ""): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FD6301"><style>${STYLE}</style></head><body><main>${LOGO}${body}</main></body></html>`;
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FD6301"><style>${STYLE}</style></head><body><main${cls ? ` class="${cls}"` : ""}>${LOGO}${body}${FOOTER}</main></body></html>`;
 }
 
 export interface LoginPageOptions {
@@ -73,7 +83,7 @@ export function loginPage(o: LoginPageOptions): string {
       ${o.error ? `<p class="err" role="alert">${esc(o.error)}</p>` : ""}
       <button type="submit">Connect</button>
     </form>
-    <p class="hint">Find both in the Hostaway dashboard under Settings, then Hostaway API. Your key is encrypted and only used to call Hostaway on your behalf.</p>`
+    <p class="hint">Find both in the Hostaway dashboard under Settings, then Hostaway API. Your key is encrypted and only used to call Hostaway on your behalf. See the <a href="/privacy">privacy policy</a>.</p>`
   );
 }
 
@@ -91,5 +101,53 @@ export function landingPage(mcpUrl: string): string {
     <p><b>Claude:</b> Settings, Connectors, Add custom connector, paste the URL.<br>
     <b>ChatGPT:</b> Settings, Apps &amp; Connectors, Create (developer mode), paste the URL, choose OAuth.</p>
     <p>You'll be asked for your Hostaway account ID and API key, and whether to allow read-only or read/write access.</p>`
+  );
+}
+
+const UPDATED = "December 9, 2026";
+
+export function privacyPage(): string {
+  return layout(
+    "Privacy policy · Hostaway MCP",
+    `<h1>Privacy policy</h1>
+    <p>Last updated ${UPDATED}.</p>
+    <p>Hostaway MCP connects AI assistants such as Claude and ChatGPT to your Hostaway account. It is an independent open-source project and is not operated by Hostaway.</p>
+    <h2>What we receive</h2>
+    <ul>
+      <li><b>Your Hostaway account ID and API key</b>, entered on the sign-in page, and your choice of read-only or read/write access.</li>
+      <li><b>Hostaway data your assistant asks for</b>, such as listings, reservations, guest names and contact details, messages, calendars, reviews and financial reports. It passes through this server to your assistant when a tool is used.</li>
+      <li><b>Technical request data</b> (IP address, time, URL path, status code), recorded by our hosting provider, Vercel, in short-lived logs.</li>
+    </ul>
+    <h2>What we store</h2>
+    <p>Nothing in a database. Your account ID, API key and access choice are encrypted (AES-256-GCM) inside the access tokens that your AI assistant keeps. Only this server can decrypt them, and only to call Hostaway for you. Hostaway data is not stored, cached or logged by this server after a request finishes.</p>
+    <h2>How it is used</h2>
+    <p>Only to make the Hostaway API calls your assistant requests. It is never sold, shared with third parties other than Hostaway and our hosting provider, or used for advertising or training. What your assistant does with returned data is governed by the AI provider's own privacy policy.</p>
+    <h2>Your choices</h2>
+    <ul>
+      <li>Disconnect at any time by removing the connector in your AI app. Access tokens expire within 24 hours and refresh tokens within 180 days.</li>
+      <li>To cut off access immediately, regenerate your API key in Hostaway (Settings, Hostaway API). Every token made with the old key stops working.</li>
+      <li>Choose read-only access to prevent any changes to your account.</li>
+    </ul>
+    <h2>Contact</h2>
+    <p>Questions or requests: open an issue at <a href="https://github.com/glweems/hostaway-mcp/issues">github.com/glweems/hostaway-mcp</a>.</p>`,
+    "doc"
+  );
+}
+
+export function termsPage(): string {
+  return layout(
+    "Terms of use · Hostaway MCP",
+    `<h1>Terms of use</h1>
+    <p>Last updated ${UPDATED}.</p>
+    <ul>
+      <li>Hostaway MCP is free, open-source software provided "as is", without warranty of any kind, under the <a href="https://github.com/glweems/hostaway-mcp/blob/master/LICENSE">MIT License</a>.</li>
+      <li>It is not affiliated with, endorsed by or supported by Hostaway. Hostaway is a trademark of its owner. Your use of the Hostaway API remains subject to Hostaway's own terms.</li>
+      <li>You must be authorized to use the Hostaway account and API key you connect.</li>
+      <li>With read/write access, your AI assistant can create, change, cancel and delete data and send messages to guests. AI assistants make mistakes. Review actions before approving them; you are responsible for actions taken on your account.</li>
+      <li>The service may change, be rate-limited or be discontinued at any time. Don't use it to abuse Hostaway's API or anyone's data.</li>
+      <li>To the extent permitted by law, the authors are not liable for any damages arising from its use.</li>
+    </ul>
+    <p>See also the <a href="/privacy">privacy policy</a>.</p>`,
+    "doc"
   );
 }

@@ -117,6 +117,11 @@ test("favicon is served and pages link it", async () => {
   const ico = await fetch(`${base}/favicon.ico`);
   assert.equal(ico.status, 200);
   assert.match(await (await fetch(`${base}/`)).text(), /rel="icon"/);
+  for (const p of ["/privacy", "/terms"]) {
+    const r = await fetch(base + p);
+    assert.equal(r.status, 200);
+    assert.match(await r.text(), /not affiliated/i);
+  }
 });
 
 test("discovery metadata is served", async () => {
@@ -165,6 +170,11 @@ for (const access of ["read", "write"] as const) {
     const init = await rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "t", version: "0" } });
     assert.equal(init.result.serverInfo.icons[0].src, `${base}/favicon.svg`);
     const tools = (await rpc("tools/list", {})).result.tools as { name: string }[];
+    for (const t of tools as any[]) {
+      assert.ok(t.annotations?.title, `${t.name} has a title annotation`);
+      assert.equal(t.annotations.destructiveHint, !t.annotations.readOnlyHint, `${t.name} hints are consistent`);
+      assert.ok(t.name.length <= 64);
+    }
     const writes = tools.filter((t) => /^hostaway_(create|update|delete|cancel)_/.test(t.name));
     if (access === "read") assert.equal(writes.length, 0);
     else assert.ok(writes.length > 10);

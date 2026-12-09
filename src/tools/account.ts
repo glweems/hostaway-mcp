@@ -13,13 +13,14 @@ export function registerAccountTools(server: McpServer, client: HostawayClient, 
     {
       title: "Raw Hostaway API request (GET)",
       description:
-        "Call any Hostaway Public API GET endpoint directly, for endpoints without a dedicated tool. " +
-        "Path is relative to https://api.hostaway.com/v1, e.g. '/listings' or '/reservations/123'.",
+        "Read-only GET request to the Hostaway Public API (docs: https://api.hostaway.com/documentation), " +
+        "for endpoints without a dedicated tool. Path is relative to https://api.hostaway.com/v1, " +
+        "e.g. '/listings' or '/reservations/123'. Cannot create, change or delete anything.",
       inputSchema: {
         path: z.string().describe("Path under /v1, e.g. /listings/123"),
         query: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
       },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { title: "Raw Hostaway API request (GET)", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     },
     wrap(async ({ path, query }) => client.get(path, query))
   );
@@ -30,7 +31,7 @@ export function registerAccountTools(server: McpServer, client: HostawayClient, 
       title: "Check Hostaway connection",
       description: "Verify credentials work by fetching one listing. Returns ok and total listing count.",
       inputSchema: {},
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { title: "Check Hostaway connection", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     },
     wrap(async () => {
       const res = await client.get("/listings", { limit: 1 });

@@ -2,6 +2,8 @@
 
 # hostaway-mcp
 
+> Independent open-source project. Not affiliated with or endorsed by Hostaway.
+
 An [MCP](https://modelcontextprotocol.io) server for the [Hostaway Public API](https://api.hostaway.com/documentation). Connect Claude (or any MCP client) to your own Hostaway account with your own credentials.
 
 Two ways to run it:
@@ -109,6 +111,9 @@ Preview deployments are behind Vercel Authentication by default, so connect clie
 - **Claude Code**: `claude mcp add --transport http hostaway https://<your-domain>/mcp`, then `/mcp` to sign in.
 
 ### How credentials are kept
+
+The hosted server publishes a [privacy policy](https://hostaway-mcp.app/privacy) and [terms](https://hostaway-mcp.app/terms) (`src/http/pages.ts`); edit them if you run your own instance.
+
 
 The server has no database. A user's account ID, API key, access choice and a Hostaway access token are encrypted with AES-256-GCM (key derived from `HOSTAWAY_MCP_SECRET`) into the OAuth tokens the client holds. Only this server can read them. Access tokens last 24 hours and are refreshed automatically; refresh tokens last 180 days.
 
