@@ -1,6 +1,6 @@
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 
-export const WEBSITE_URL = "https://github.com/glweems/hostaway-mcp";
+export const WEBSITE_URL = "https://hostaway-mcp.app";
 
 /** MCP server icons (serverInfo.icons). `origin` is the hosted server's public URL; stdio uses GitHub. */
 export function serverIcons(origin?: string) {

@@ -1,4 +1,4 @@
-/** HTML for the sign-in and landing pages. No scripts, inline CSS only. */
+/** HTML for the sign-in and landing pages. Inline CSS; the landing page has one small inline script (CSP hash). */
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -32,6 +32,11 @@ const STYLE = `
   a { color:var(--accent); }
   footer { margin-top:20px; font-size:12px; color:var(--muted); }
   footer a { color:inherit; }
+  .copy { display:flex; gap:8px; align-items:center; margin:0 0 16px; }
+  .copy code { flex:1; padding:8px 10px; }
+  button.small { margin:0; width:auto; padding:8px 14px; font-size:13px; }
+  .buttons { display:flex; flex-wrap:wrap; gap:10px; margin:4px 0 8px; }
+  a.btn { display:inline-block; padding:9px 16px; border-radius:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; }
   code { font-size:13px; word-break:break-all; background:var(--bg); padding:2px 6px; border-radius:4px; }
 `;
 
@@ -40,11 +45,11 @@ const LOGO = `<img class="logo" src="/favicon.svg" alt="" width="48" height="48"
 const FOOTER = `<footer>Independent open-source project, not affiliated with or endorsed by Hostaway.
   <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/glweems/hostaway-mcp">Source</a></footer>`;
 
-function layout(title: string, body: string, cls = ""): string {
+function layout(title: string, body: string, cls = "", extra: { head?: string; script?: string } = {}): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FD6301"><style>${STYLE}</style></head><body><main${cls ? ` class="${cls}"` : ""}>${LOGO}${body}${FOOTER}</main></body></html>`;
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FD6301"><style>${STYLE}</style>${extra.head ?? ""}</head><body><main${cls ? ` class="${cls}"` : ""}>${LOGO}${body}${FOOTER}</main>${extra.script ? `<script>${extra.script}</script>` : ""}</body></html>`;
 }
 
 export interface LoginPageOptions {
@@ -91,16 +96,56 @@ export function errorPage(message: string): string {
   return layout("Hostaway MCP", `<h1>Something went wrong</h1><p>${esc(message)}</p>`);
 }
 
-export function landingPage(mcpUrl: string): string {
+export const DESCRIPTION =
+  "MCP server for the Hostaway API. Connect Claude, ChatGPT or Cursor to your Hostaway account and manage listings, reservations, calendars and guest messages.";
+
+/** One-click install links for clients that support them. */
+export function installLinks(mcpUrl: string) {
+  const cfg = JSON.stringify({ url: mcpUrl });
+  const vsc = JSON.stringify({ type: "http", url: mcpUrl });
+  return {
+    cursor: `https://cursor.com/en/install-mcp?name=hostaway&config=${encodeURIComponent(Buffer.from(cfg).toString("base64"))}`,
+    vscode: `https://insiders.vscode.dev/redirect/mcp/install?name=hostaway&config=${encodeURIComponent(vsc)}`,
+    vscodeInsiders: `https://insiders.vscode.dev/redirect/mcp/install?name=hostaway&config=${encodeURIComponent(vsc)}&quality=insiders`,
+  };
+}
+
+/** Inline script for the landing page's copy buttons. Its hash goes in the page's CSP. */
+export const COPY_SCRIPT = `document.querySelectorAll("[data-copy]").forEach(function(b){b.addEventListener("click",function(){var t=document.getElementById(b.getAttribute("data-copy")).textContent;navigator.clipboard.writeText(t).then(function(){var o=b.textContent;b.textContent="Copied";setTimeout(function(){b.textContent=o},1500)})})});`;
+
+function copyRow(id: string, text: string): string {
+  return `<div class="copy"><code id="${id}">${esc(text)}</code><button type="button" class="small" data-copy="${id}">Copy</button></div>`;
+}
+
+export function landingPage(mcpUrl: string, origin: string): string {
+  const links = installLinks(mcpUrl);
+  const head = `<meta name="description" content="${esc(DESCRIPTION)}">
+<meta property="og:type" content="website"><meta property="og:title" content="Hostaway MCP">
+<meta property="og:description" content="${esc(DESCRIPTION)}"><meta property="og:url" content="${esc(origin)}/">
+<meta property="og:image" content="${esc(origin)}/social-preview.png"><meta name="twitter:card" content="summary_large_image">`;
   return layout(
-    "Hostaway MCP",
-    `<h1>Hostaway MCP server</h1>
-    <p>Connect Claude or ChatGPT to your Hostaway account.</p>
+    "Hostaway MCP: connect Claude, ChatGPT and Cursor to Hostaway",
+    `<h1>Hostaway MCP</h1>
+    <p>${esc(DESCRIPTION.replace(/^MCP server for the Hostaway API\. /, ""))} Covers the full Hostaway Public API, including reviews, finances, tasks and webhooks. Sign in with your own Hostaway account ID and API key and choose read-only or read/write access.</p>
     <label>Connector URL</label>
-    <p><code>${esc(mcpUrl)}</code></p>
-    <p><b>Claude:</b> Settings, Connectors, Add custom connector, paste the URL.<br>
-    <b>ChatGPT:</b> Settings, Apps &amp; Connectors, Create (developer mode), paste the URL, choose OAuth.</p>
-    <p>You'll be asked for your Hostaway account ID and API key, and whether to allow read-only or read/write access.</p>`
+    ${copyRow("url", mcpUrl)}
+    <div class="buttons">
+      <a class="btn" href="${esc(links.cursor)}">Add to Cursor</a>
+      <a class="btn" href="${esc(links.vscode)}">Add to VS Code</a>
+    </div>
+    <h2>Claude</h2>
+    <p>claude.ai, Desktop or mobile: <b>Settings, Connectors, Add custom connector</b>. Name it Hostaway, paste the URL and click Connect.</p>
+    <h2>ChatGPT</h2>
+    <p><b>Settings, Apps &amp; Connectors, Advanced settings</b>, turn on Developer mode. Then <b>Create</b>, paste the URL and choose OAuth.</p>
+    <h2>Claude Code</h2>
+    ${copyRow("cc", `claude mcp add --transport http hostaway ${mcpUrl}`)}
+    <p>Then run <code>/mcp</code> to sign in.</p>
+    <h2>Run it locally</h2>
+    <p>For stdio clients, with credentials in environment variables (<code>HOSTAWAY_ACCOUNT_ID</code>, <code>HOSTAWAY_API_KEY</code>):</p>
+    ${copyRow("npx", "npx -y hostaway-mcp-server")}
+    <p class="hint">When you connect, you'll enter your account ID and API key (Hostaway dashboard, Settings, Hostaway API). Your key is encrypted and only used to call Hostaway for you. Read the <a href="/privacy">privacy policy</a>.</p>`,
+    "doc",
+    { head, script: COPY_SCRIPT }
   );
 }
 

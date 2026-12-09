@@ -1,7 +1,8 @@
 {
-  "name": "hostaway-mcp",
-  "version": "0.2.0",
-  "description": "MCP server for the Hostaway Public API",
+  "name": "hostaway-mcp-server",
+  "mcpName": "io.github.glweems/hostaway-mcp",
+  "version": "0.3.0",
+  "description": "MCP server for the Hostaway API. Connect Claude, ChatGPT or Cursor to your Hostaway account and manage listings, reservations, calendars and guest messages.",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
@@ -11,18 +12,19 @@
     "test": "node --import tsx --test test/*.test.ts",
     "prepare": "npm run build",
     "start:http": "node dist/serve.js",
-    "dev:http": "tsx src/serve.ts"
+    "dev:http": "tsx src/serve.ts",
+    "prepublishOnly": "npm test"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/glweems/hostaway-mcp.git"
   },
-  "author": "",
+  "author": "glweems",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/glweems/hostaway-mcp/issues"
   },
-  "homepage": "https://github.com/glweems/hostaway-mcp#readme",
+  "homepage": "https://hostaway-mcp.app",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "express": "^5.3.0",
@@ -36,17 +38,27 @@
   },
   "type": "module",
   "bin": {
-    "hostaway-mcp": "dist/index.js"
+    "hostaway-mcp": "dist/index.js",
+    "hostaway-mcp-server": "dist/index.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "public",
+    "server.json"
   ],
   "engines": {
     "node": ">=18"
   },
   "keywords": [
     "mcp",
+    "mcp-server",
+    "model-context-protocol",
     "hostaway",
-    "model-context-protocol"
+    "vacation-rental",
+    "property-management",
+    "short-term-rental",
+    "claude",
+    "chatgpt",
+    "ai-tools"
   ]
 }

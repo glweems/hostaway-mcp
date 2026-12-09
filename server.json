@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.glweems/hostaway-mcp",
+  "title": "Hostaway",
+  "description": "Connect AI assistants to your Hostaway account: listings, reservations, calendars, messages.",
+  "version": "0.3.0",
+  "websiteUrl": "https://hostaway-mcp.app",
+  "repository": {
+    "url": "https://github.com/glweems/hostaway-mcp",
+    "source": "github"
+  },
+  "icons": [
+    { "src": "https://hostaway-mcp.app/favicon.svg", "mimeType": "image/svg+xml", "sizes": ["any"] },
+    { "src": "https://hostaway-mcp.app/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"] }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://hostaway-mcp.app/mcp"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "hostaway-mcp-server",
+      "version": "0.3.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        { "name": "HOSTAWAY_ACCOUNT_ID", "description": "Hostaway account ID (Settings > Hostaway API)", "isRequired": true },
+        { "name": "HOSTAWAY_API_KEY", "description": "Hostaway API key (Settings > Hostaway API)", "isRequired": true, "isSecret": true },
+        { "name": "HOSTAWAY_READ_ONLY", "description": "Set to true to expose only read tools", "isRequired": false, "default": "false" }
+      ]
+    }
+  ]
+}

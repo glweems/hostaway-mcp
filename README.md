@@ -1,15 +1,50 @@
 <img src="assets/icon-rounded.svg" alt="" width="72" height="72">
 
-# hostaway-mcp
+# Hostaway MCP
+
+[![npm](https://img.shields.io/npm/v/hostaway-mcp-server)](https://www.npmjs.com/package/hostaway-mcp-server)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.glweems%2Fhostaway--mcp-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.glweems/hostaway-mcp)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 > Independent open-source project. Not affiliated with or endorsed by Hostaway.
 
-An [MCP](https://modelcontextprotocol.io) server for the [Hostaway Public API](https://api.hostaway.com/documentation). Connect Claude (or any MCP client) to your own Hostaway account with your own credentials.
+MCP server for the Hostaway API. Connect Claude, ChatGPT or Cursor to your Hostaway account and manage listings, reservations, calendars and guest messages.
 
-Two ways to run it:
+It covers the full [Hostaway Public API](https://api.hostaway.com/documentation) in 129 tools, including listings, reservations, calendars, guest conversations, reviews, finances, tasks and webhooks. Sign in with your own Hostaway account ID and API key, and choose read-only or read/write access.
 
-- **Hosted (remote) server** on Vercel: users add one URL as a custom connector in Claude or ChatGPT, then sign in with their Hostaway account ID and API key and pick read-only or read/write. See [Hosted server](#hosted-server-claude--chatgpt-connector).
-- **Local (stdio)** for Claude Desktop / Claude Code with credentials in env vars. Steps 1 to 3 below.
+## Quick install
+
+**Hosted connector URL:** `https://hostaway-mcp.app/mcp` (sign in with your Hostaway account ID and API key when prompted)
+
+[![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=hostaway&config=eyJ1cmwiOiJodHRwczovL2hvc3Rhd2F5LW1jcC5hcHAvbWNwIn0%3D)
+[![Add to VS Code](https://img.shields.io/badge/VS_Code-Add_Hostaway-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=hostaway&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fhostaway-mcp.app%2Fmcp%22%7D)
+[![Add to VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-Add_Hostaway-24bfa5?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=hostaway&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fhostaway-mcp.app%2Fmcp%22%7D&quality=insiders)
+
+- **Claude** (claude.ai, Desktop, mobile): Settings → Connectors → Add custom connector → paste the URL → Connect.
+- **ChatGPT**: Settings → Apps & Connectors → Advanced settings → enable Developer mode, then Create → paste the URL → Authentication: OAuth.
+- **Claude Code**: `claude mcp add --transport http hostaway https://hostaway-mcp.app/mcp`, then `/mcp` to sign in.
+
+**Run locally (stdio)** with your credentials in env vars, in any MCP client:
+
+```json
+{
+  "mcpServers": {
+    "hostaway": {
+      "command": "npx",
+      "args": ["-y", "hostaway-mcp-server"],
+      "env": {
+        "HOSTAWAY_ACCOUNT_ID": "your-account-id",
+        "HOSTAWAY_API_KEY": "your-api-key",
+        "HOSTAWAY_READ_ONLY": "true"
+      }
+    }
+  }
+}
+```
+
+Claude Code: `claude mcp add hostaway -e HOSTAWAY_ACCOUNT_ID=... -e HOSTAWAY_API_KEY=... -- npx -y hostaway-mcp-server`
+
+The rest of this README covers running from source and self-hosting.
 
 ## 1. Get your Hostaway credentials
 
@@ -163,6 +198,10 @@ npm test           # unit tests (mocked fetch), OAuth/HTTP end-to-end, stdio smo
 ```
 
 Tools live in `src/tools/<resource>.ts`, each exporting `registerXTools(server, client, { readOnly })`, and are wired up in `src/tools/index.ts`. Use `client.get/post/put/delete` or `client.paginate`, and wrap handlers with `wrap()` from `src/tools/helpers.ts`.
+
+## Releasing
+
+Push a `v*` tag and `.github/workflows/release.yml` publishes to npm and the official MCP Registry. Directory listing copy and submission steps are in [docs/LISTINGS.md](docs/LISTINGS.md).
 
 ## License
 
