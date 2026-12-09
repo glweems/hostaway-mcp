@@ -2,22 +2,43 @@
   "$schema": "https://turborepo.dev/schema.json",
   "tasks": {
     "build": {
-      "outputs": ["dist/**"]
+      "outputs": [
+        "dist/**"
+      ]
     },
     "typecheck": {
-      "tags": ["ci"]
+      "tags": [
+        "ci"
+      ]
     },
     "test": {
-      "tags": ["ci"]
+      "tags": [
+        "ci"
+      ]
     },
     "pack:check": {
-      "dependsOn": ["build"],
-      "tags": ["ci"]
+      "dependsOn": [
+        "build"
+      ],
+      "tags": [
+        "ci"
+      ]
     },
     "smoke:deployment": {
-      "dependsOn": ["hostaway-mcp-server#deployment"],
-      "tags": ["ci", "ci:oidc:deployments"],
-      "passThroughEnv": ["VERCEL_DEPLOYMENT_URLS", "VERCEL_DEPLOYMENT_TARGETS"],
+      "dependsOn": [
+        "deployment"
+      ],
+      "tags": [
+        "!ci",
+        "ci:oidc:deployments"
+      ],
+      "passThroughEnv": [
+        "VERCEL_DEPLOYMENT_URLS",
+        "VERCEL_DEPLOYMENT_TARGETS"
+      ],
+      "cache": false
+    },
+    "deployment": {
       "cache": false
     }
   }
