@@ -111,7 +111,7 @@ export function installLinks(mcpUrl: string) {
 }
 
 /** Inline script for the landing page's copy buttons. Its hash goes in the page's CSP. */
-export const COPY_SCRIPT = `document.querySelectorAll("[data-copy]").forEach(function(b){b.addEventListener("click",function(){var t=document.getElementById(b.getAttribute("data-copy")).textContent;navigator.clipboard.writeText(t).then(function(){var o=b.textContent;b.textContent="Copied";setTimeout(function(){b.textContent=o},1500)})})});`;
+export const COPY_SCRIPT = `document.querySelectorAll("[data-copy]").forEach(function(b){b.addEventListener("click",function(){var el=document.getElementById(b.getAttribute("data-copy"));function sel(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Press Ctrl+C"}function ok(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)}try{navigator.clipboard.writeText(el.textContent).then(ok,sel)}catch(e){sel()}})});`;
 
 function copyRow(id: string, text: string): string {
   return `<div class="copy"><code id="${id}">${esc(text)}</code><button type="button" class="small" data-copy="${id}">Copy</button></div>`;
