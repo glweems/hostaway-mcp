@@ -19,7 +19,8 @@ import { requireBearerAuth } from "@modelcontextprotocol/sdk/server/auth/middlew
 import { HostawayApiError, HostawayClient } from "../client.js";
 import { loadServerSettings } from "../config.js";
 import { registerAllTools } from "../tools/index.js";
-import { VERSION } from "../version.js";
+import { fileURLToPath } from "node:url";
+import { VERSION, WEBSITE_URL, serverIcons } from "../version.js";
 import { Sealer } from "./seal.js";
 import { HostawayOAuthProvider, SCOPE_READ, SCOPE_WRITE, sendHtml, type Grant } from "./provider.js";
 import { errorPage, landingPage, loginPage } from "./pages.js";
@@ -80,6 +81,10 @@ export function createApp(options: AppOptions = {}): express.Express {
     }
     return r;
   };
+
+  // Icons and robots.txt. On Vercel the CDN serves public/ before this function runs;
+  // this covers local and other Node hosts.
+  app.use(express.static(fileURLToPath(new URL("../../public", import.meta.url)), { index: false, maxAge: "1d" }));
 
   app.get("/", (req, res) => sendHtml(res, 200, landingPage(new URL(MCP_PATH, originOf(req)).href)));
   app.get("/healthz", (_req, res) => {
@@ -164,7 +169,13 @@ export function createApp(options: AppOptions = {}): express.Express {
       accessToken: grant.token,
       readOnly: grant.readOnly,
     });
-    const server = new McpServer({ name: "hostaway", version: VERSION });
+    const server = new McpServer({
+      name: "hostaway",
+      title: "Hostaway",
+      version: VERSION,
+      websiteUrl: WEBSITE_URL,
+      icons: serverIcons(originOf(req)),
+    });
     registerAllTools(server, client, { readOnly: grant.readOnly });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on("close", () => {

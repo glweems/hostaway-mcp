@@ -11,6 +11,7 @@ const STYLE = `
          font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--fg); }
   main { width:100%; max-width:440px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:28px; }
   h1 { font-size:20px; margin:0 0 6px; }
+  .logo { display:block; width:48px; height:48px; border-radius:11px; margin:0 0 14px; }
   p { margin:0 0 16px; color:var(--muted); }
   label { display:block; font-weight:600; margin:16px 0 6px; }
   input[type=text], input[type=password] { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px;
@@ -27,9 +28,13 @@ const STYLE = `
   code { font-size:13px; word-break:break-all; background:var(--bg); padding:2px 6px; border-radius:4px; }
 `;
 
+const LOGO = `<img class="logo" src="/favicon.svg" alt="" width="48" height="48">`;
+
 function layout(title: string, body: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title><style>${STYLE}</style></head><body><main>${body}</main></body></html>`;
+<title>${esc(title)}</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FD6301"><style>${STYLE}</style></head><body><main>${LOGO}${body}</main></body></html>`;
 }
 
 export interface LoginPageOptions {

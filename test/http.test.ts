@@ -113,6 +113,12 @@ test("bad Hostaway credentials re-show the form with an error", async () => {
   assert.match(await login.text(), /rejected that account ID/);
 });
 
+test("favicon is served and pages link it", async () => {
+  const ico = await fetch(`${base}/favicon.ico`);
+  assert.equal(ico.status, 200);
+  assert.match(await (await fetch(`${base}/`)).text(), /rel="icon"/);
+});
+
 test("discovery metadata is served", async () => {
   const prm = (await (await fetch(`${base}/.well-known/oauth-protected-resource/mcp`)).json()) as { resource: string };
   assert.equal(prm.resource, `${base}/mcp`);
@@ -156,6 +162,8 @@ for (const access of ["read", "write"] as const) {
       assert.equal(r.status, 200, await r.clone().text());
       return (await r.json()) as { result: any };
     };
+    const init = await rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "t", version: "0" } });
+    assert.equal(init.result.serverInfo.icons[0].src, `${base}/favicon.svg`);
     const tools = (await rpc("tools/list", {})).result.tools as { name: string }[];
     const writes = tools.filter((t) => /^hostaway_(create|update|delete|cancel)_/.test(t.name));
     if (access === "read") assert.equal(writes.length, 0);

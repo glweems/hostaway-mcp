@@ -1,3 +1,5 @@
+<img src="assets/icon-rounded.svg" alt="" width="72" height="72">
+
 # hostaway-mcp
 
 An [MCP](https://modelcontextprotocol.io) server for the [Hostaway Public API](https://api.hostaway.com/documentation). Connect Claude (or any MCP client) to your own Hostaway account with your own credentials.

@@ -5,14 +5,14 @@ import { loadConfig } from "./config.js";
 import { HostawayClient } from "./client.js";
 import { registerAllTools } from "./tools/index.js";
 
-import { VERSION } from "./version.js";
+import { VERSION, WEBSITE_URL, serverIcons } from "./version.js";
 
 export { VERSION };
 
 async function main(): Promise<void> {
   const config = loadConfig();
   const client = new HostawayClient(config);
-  const server = new McpServer({ name: "hostaway", version: VERSION });
+  const server = new McpServer({ name: "hostaway", title: "Hostaway", version: VERSION, websiteUrl: WEBSITE_URL, icons: serverIcons() });
 
   registerAllTools(server, client, { readOnly: config.readOnly });
 
